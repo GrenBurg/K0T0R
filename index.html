@@ -14,7 +14,7 @@
 
     <nav class="tegels" id="tegels" aria-label="Spellen"></nav>
 
-    <p class="hulp">Pijltjes = kiezen &nbsp;·&nbsp; Enter = spelen</p>
+    <p class="hulp" id="hulp">Pijltjes = kiezen &nbsp;·&nbsp; Enter = spelen</p>
   </main>
 
   <script>
@@ -25,6 +25,10 @@
       { map: "racen",    naam: "Racen",    kleur: "var(--oranje)",   tekst: "#3d1e00", klaar: true },
       { map: "pegasus",  naam: "Pegasus",  kleur: "var(--paars)",    tekst: "#1f1147", klaar: true },
     ];
+
+    const aanraak = /[?&]aanraak=1/.test(location.search) ||
+      (matchMedia("(pointer: coarse)").matches && !matchMedia("(pointer: fine)").matches);
+    if (aanraak) document.getElementById("hulp").textContent = "Tik op een spel";
 
     const nav = document.getElementById("tegels");
     SPELLEN.forEach((s, i) => {

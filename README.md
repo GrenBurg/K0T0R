@@ -14,9 +14,15 @@ Kinderspelletjes in de browser — https://grenburg.github.io/K0T0R/
 ## Een spel toevoegen
 
 1. Zet het spel als `spellen/<map>/index.html`.
-2. Voeg vlak voor `</body>` de terugknop toe:
-   `<script src="../../assets/terug.js"></script>`
-   (gebruikt het spel zelf Esc? dan `data-esc="nee"` op die tag).
+2. Voeg vlak voor `</body>` de spelhulp toe (terugknop + aanraakknoppen op mobiel):
+   `<script src="../../assets/spel.js" data-knoppen="pijlen,spatie"></script>`
+   - `data-knoppen`: `pijlen`, `links-rechts`, `boven-onder`, `spatie`, `enter`
+   - `data-actie="Bijt"`: tekst op de actieknop
+   - `data-esc="nee"`: als het spel Esc zelf gebruikt
+   - testen op de pc: `?aanraak=1` achter de URL
 3. Zet in `index.html` bij dat spel `klaar: true`.
 
 Lettertype: Press Start 2P (SIL Open Font License, zie `assets/pixel-font/OFL.txt`).
+
+`assets/terug.js` (alleen terugknop, geen aanraakknoppen) blijft bestaan voor spellen
+die zelf al aanraakbediening hebben.
