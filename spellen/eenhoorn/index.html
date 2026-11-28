@@ -8,12 +8,31 @@
   html,body{margin:0;height:100%;overflow:hidden;background:#ffe9f6;
     -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
   canvas{display:block;width:100vw;height:100vh;touch-action:none}
-  /* K0/T0R-terugknop linksonder, zodat hij de score linksboven niet bedekt */
-  .k0t0r-terug{top:auto!important;bottom:12px!important}
+  /* K0/T0R-terugknop boven in het midden, tussen de scorepanelen */
+  .k0t0r-terug{top:12px!important;left:50%!important;transform:translateX(-50%)}
+  /* spelerknoppen bij 2 spelers */
+  .sp-knop{position:fixed;bottom:16px;z-index:3;width:118px;padding:10px 0 12px;pointer-events:none;
+    display:none;flex-direction:column;align-items:center;gap:6px;
+    font-family:"K0T0R Pixel",monospace;color:#fff;border:4px solid #fff;
+    box-shadow:5px 5px 0 rgba(0,0,0,.25);opacity:.9;transition:transform 60ms steps(2)}
+  .sp-knop.toon{display:flex}
+  .sp-knop b{font-size:40px;line-height:1;font-weight:400}
+  .sp-knop span{font-size:9px;line-height:1.5;text-align:center}
+  .sp-knop.tik b{font-size:15px;line-height:1.4;text-align:center}
+  #sp1{left:16px;background:#ff5fa8}
+  #sp2{right:16px;background:#3f9cff}
+  @media (max-height:500px){
+    .sp-knop{width:92px;bottom:10px;padding:6px 0 8px;gap:4px;opacity:.8}
+    #sp1{left:10px} #sp2{right:10px}
+    .sp-knop b{font-size:28px} .sp-knop.tik b{font-size:11px} .sp-knop span{font-size:8px}
+  }
+  .sp-knop.in{transform:translateY(4px) scale(.94);background:#ffd84a;color:#3a0b24;border-color:#ffd84a}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
+<div class="sp-knop" id="sp1"><b>Z</b><span>Speler 1</span></div>
+<div class="sp-knop" id="sp2"><b>M</b><span>Speler 2</span></div>
 <script>
 {
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
@@ -117,8 +136,19 @@ function press(px, py, code){
   if (mode === 1) p = players[0];
   else if (code) p = code === 'KeyZ' ? players[0] : code === 'KeyM' ? players[1] : null;
   else p = px < W / 2 ? players[0] : players[1];
-  if (p && countdown <= 0) jump(p);
+  if (p && countdown <= 0){ jump(p); if (mode === 2) licht(p === players[0] ? spk[0] : spk[1]); }
 }
+
+/* ---------- spelerknoppen (2 spelers) ---------- */
+const spk = [document.getElementById('sp1'), document.getElementById('sp2')];
+if (matchMedia('(pointer: coarse)').matches || /[?&]aanraak=1/.test(location.search))
+  spk.forEach(k => { k.classList.add('tik'); k.querySelector('b').innerHTML = 'Tik<br>hier'; });
+function licht(k){ k.classList.add('in'); clearTimeout(k._t); k._t = setTimeout(() => k.classList.remove('in'), 160); }
+(function toonKnoppen(){
+  const aan = mode === 2 && state === 'play';
+  spk.forEach(k => k.classList.toggle('toon', aan));
+  requestAnimationFrame(toonKnoppen);
+})();
 cv.addEventListener('pointerdown', e => {
   e.preventDefault();
   press(e.clientX * dpr / scale, e.clientY * dpr / scale);
