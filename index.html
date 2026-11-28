@@ -11,6 +11,7 @@
   <main class="pagina">
     <h1 style="margin:0"><img class="logo" src="assets/logo.svg" alt="K0/T0R"></h1>
     <p class="ondertitel">Kies een spel</p>
+    <p class="melding" id="melding" hidden>Deze spellen zijn gemaakt voor de computer.<br>Op telefoon en tablet werken ze ook, met knoppen op het scherm.</p>
 
     <nav class="tegels" id="tegels" aria-label="Spellen"></nav>
 
@@ -28,7 +29,10 @@
 
     const aanraak = /[?&]aanraak=1/.test(location.search) ||
       (matchMedia("(pointer: coarse)").matches && !matchMedia("(pointer: fine)").matches);
-    if (aanraak) document.getElementById("hulp").textContent = "Tik op een spel";
+    if (aanraak) {
+      document.getElementById("hulp").textContent = "Tik op een spel";
+      document.getElementById("melding").hidden = false;
+    }
 
     const nav = document.getElementById("tegels");
     SPELLEN.forEach((s, i) => {
