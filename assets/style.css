@@ -1,0 +1,124 @@
+@font-face {
+  font-family: "Press Start 2P";
+  src: url("pixel-font/press-start-2p.woff2") format("woff2");
+  font-display: swap;
+}
+
+:root {
+  --nacht: #1b1f3a;
+  --nacht-donker: #12152b;
+  --geel: #ffd84a;
+  --lucht: #8fd3ff;
+  --roze: #ff6fb5;
+  --turkoois: #3ec6c1;
+  --oranje: #ff9f3a;
+  --paars: #a98bff;
+  --wit: #ffffff;
+  --pixel: "Press Start 2P", monospace;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--nacht);
+  color: var(--wit);
+  font-family: var(--pixel);
+  image-rendering: pixelated;
+}
+
+/* sterrenhemel van losse pixels */
+body {
+  background-image:
+    radial-gradient(var(--wit) 1px, transparent 1.5px),
+    radial-gradient(var(--lucht) 1px, transparent 1.5px);
+  background-size: 140px 120px, 230px 190px;
+  background-position: 20px 30px, 90px 70px;
+}
+
+.pagina {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 56px 32px 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.logo {
+  width: min(560px, 80vw);
+  height: auto;
+  display: block;
+}
+
+.ondertitel {
+  color: var(--lucht);
+  font-size: 18px;
+  margin: 36px 0 40px;
+  animation: knipper 1.2s steps(2) infinite;
+}
+
+@keyframes knipper { 50% { opacity: 0; } }
+
+.tegels {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 28px;
+  width: 100%;
+}
+
+.tegel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 28px 12px 24px;
+  border: 6px solid var(--wit);
+  background: var(--kleur);
+  color: var(--tekst);
+  font-family: var(--pixel);
+  font-size: 15px;
+  line-height: 1.5;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 8px 8px 0 var(--nacht-donker);
+  transition: transform 80ms steps(2);
+}
+
+.tegel img { width: 96px; height: 96px; image-rendering: pixelated; }
+
+.tegel:hover,
+.tegel:focus-visible,
+.tegel.gekozen {
+  outline: none;
+  transform: translate(-4px, -4px);
+  box-shadow: 12px 12px 0 var(--nacht-donker);
+  border-color: var(--geel);
+}
+
+.tegel[data-klaar="nee"] {
+  filter: grayscale(0.3) brightness(0.85);
+  cursor: default;
+}
+
+.binnenkort {
+  font-size: 10px;
+  background: var(--nacht);
+  color: var(--geel);
+  padding: 6px 8px;
+}
+
+.hulp {
+  margin-top: 48px;
+  font-size: 10px;
+  color: var(--lucht);
+  opacity: 0.8;
+  text-align: center;
+  line-height: 2;
+}
+
+@media (max-width: 800px) {
+  .tegels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
