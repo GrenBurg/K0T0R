@@ -18,6 +18,8 @@ Kinderspelletjes in de browser — https://grenburg.github.io/K0T0R/
    `<script src="../../assets/spel.js" data-knoppen="pijlen,spatie"></script>`
    - `data-knoppen`: `pijlen`, `links-rechts`, `boven-onder`, `spatie`, `enter`
    - `data-actie="Bijt"`: tekst op de actieknop
+   - `data-extra="KeyB:Straal,KeyP:Pauze"`: extra kleine knoppen voor andere toetsen
+   - `data-laag="4"`: z-index van de knoppen, zodat menu's van het spel erboven liggen
    - `data-esc="nee"`: als het spel Esc zelf gebruikt
    - testen op de pc: `?aanraak=1` achter de URL
 3. Zet in `index.html` bij dat spel `klaar: true`.

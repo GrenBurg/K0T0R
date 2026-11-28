@@ -8,6 +8,9 @@
 //                             welke aanraakknoppen er komen. Mogelijk:
 //                             pijlen (alle vier), links-rechts, boven-onder, spatie, enter
 //   data-actie="Bijt"         tekst op de actieknop (standaard "A")
+//   data-extra="KeyB:Straal,KeyP:Pauze"
+//                             extra kleine knoppen (toetscode:tekst), rechts boven de actieknop
+//   data-laag="4"             z-index van de aanraakknoppen (lager dan de menu's van het spel)
 // Aanraakknoppen testen op de pc: zet ?aanraak=1 achter de URL.
 (function () {
   const script = document.currentScript;
@@ -16,7 +19,10 @@
   const escAan = opt.esc !== "nee";
   const knoppen = (opt.knoppen || "pijlen,spatie").split(",").map(s => s.trim());
   const actieTekst = opt.actie || "A";
+  const extra = (opt.extra || "").split(",").map(s => s.trim()).filter(Boolean)
+    .map(s => { const i = s.indexOf(":"); return i < 0 ? [s, s.replace(/^Key|^Digit/, "")] : [s.slice(0, i), s.slice(i + 1)]; });
 
+  const laag = opt.laag || "99998";
   const aanraak =
     /[?&]aanraak=1/.test(location.search) ||
     (matchMedia("(pointer: coarse)").matches && !matchMedia("(pointer: fine)").matches);
@@ -29,7 +35,7 @@
       background: #1b1f3a; color: #ffd84a; border: 4px solid #fff;
       box-shadow: 4px 4px 0 #12152b; text-decoration: none; cursor: pointer; }
     .k0t0r-terug:hover { border-color: #ffd84a; }
-    .k0t0r-pad { position: fixed; z-index: 99998; bottom: 18px; display: grid; gap: 6px;
+    .k0t0r-pad { position: fixed; z-index: ${laag}; bottom: 18px; display: grid; gap: 6px;
       touch-action: none; user-select: none; -webkit-user-select: none; }
     .k0t0r-pad.links { left: 18px; grid-template-columns: repeat(3, 64px); grid-template-rows: repeat(3, 64px); }
     .k0t0r-pad.rechts { right: 18px; grid-template-columns: repeat(2, auto); align-items: end; gap: 14px; }
@@ -40,6 +46,9 @@
     .k0t0r-knop.in { background: rgba(255, 216, 74, 0.75); color: #1b1f3a; border-color: #ffd84a; }
     .k0t0r-knop.actie { width: 92px; height: 92px; border-radius: 50%; font-size: 14px;
       background: rgba(255, 111, 181, 0.6); padding: 6px; text-align: center; line-height: 1.4; }
+    .k0t0r-extra { position: fixed; z-index: ${laag}; right: 18px; bottom: 124px; display: flex; gap: 8px; }
+    .k0t0r-knop.klein { min-width: 64px; height: 48px; padding: 0 10px; font-size: 10px;
+      background: rgba(169, 139, 255, 0.6); }
     .k0t0r-knop.enter { width: 72px; height: 72px; border-radius: 50%; font-size: 11px;
       background: rgba(62, 198, 193, 0.6); }
     html.k0t0r-aanraak, html.k0t0r-aanraak body { overscroll-behavior: none; touch-action: none; }`;
@@ -51,8 +60,14 @@
     ArrowLeft: ["ArrowLeft", 37], ArrowRight: ["ArrowRight", 39],
     " ": ["Space", 32], Enter: ["Enter", 13],
   };
-  function stuur(type, key) {
-    const [code, keyCode] = TOETS[key];
+  function toets(key) {
+    if (TOETS[key]) return [key, ...TOETS[key]];
+    const m = /^(Key|Digit)(.)$/.exec(key); // bv. KeyB -> b / 66
+    if (m) return [m[2].toLowerCase(), key, m[2].toUpperCase().charCodeAt(0)];
+    return [key, key, 0];
+  }
+  function stuur(type, k) {
+    const [key, code, keyCode] = toets(k);
     const ev = new KeyboardEvent(type, { key, code, bubbles: true, cancelable: true });
     Object.defineProperty(ev, "keyCode", { get: () => keyCode });
     Object.defineProperty(ev, "which", { get: () => keyCode });
@@ -106,6 +121,12 @@
       if (heeft("enter")) pad.append(knop("OK", "Enter", "enter"));
       if (heeft("spatie")) pad.append(knop(actieTekst, " ", "actie"));
       document.body.appendChild(pad);
+    }
+    if (extra.length) {
+      const rij = document.createElement("div");
+      rij.className = "k0t0r-extra";
+      extra.forEach(([code, tekst]) => rij.append(knop(tekst, code, "klein")));
+      document.body.appendChild(rij);
     }
   }
   if (document.body) plaats(); else document.addEventListener("DOMContentLoaded", plaats);
