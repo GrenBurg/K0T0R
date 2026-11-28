@@ -10,6 +10,9 @@
 //   data-actie="Bijt"         tekst op de actieknop (standaard "A")
 //   data-extra="KeyB:Straal,KeyP:Pauze"
 //                             extra kleine knoppen (toetscode:tekst), rechts boven de actieknop
+//   data-stand="liggend"      gewenste stand bij volledig scherm: liggend of staand (Android)
+//   data-knoppen="geen"       geen aanraakknoppen (spel heeft eigen bediening)
+//   data-vol="nee"            geen knop "volledig scherm" (spel heeft er zelf een)
 //   data-laag="4"             z-index van de aanraakknoppen (lager dan de menu's van het spel)
 // Aanraakknoppen testen op de pc: zet ?aanraak=1 achter de URL.
 (function () {
@@ -23,6 +26,7 @@
     .map(s => { const i = s.indexOf(":"); return i < 0 ? [s, s.replace(/^Key|^Digit/, "")] : [s.slice(0, i), s.slice(i + 1)]; });
 
   const laag = opt.laag || "99998";
+  const stand = opt.stand === "staand" ? "portrait" : opt.stand === "liggend" ? "landscape" : null;
   const aanraak =
     /[?&]aanraak=1/.test(location.search) ||
     (matchMedia("(pointer: coarse)").matches && !matchMedia("(pointer: fine)").matches);
@@ -35,6 +39,10 @@
       background: #1b1f3a; color: #ffd84a; border: 4px solid #fff;
       box-shadow: 4px 4px 0 #12152b; text-decoration: none; cursor: pointer; }
     .k0t0r-terug:hover { border-color: #ffd84a; }
+    .k0t0r-vol { position: fixed; z-index: 99999; width: 44px; height: 44px; padding: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: #1b1f3a; color: #ffd84a; border: 4px solid #fff;
+      box-shadow: 4px 4px 0 #12152b; cursor: pointer; -webkit-tap-highlight-color: transparent; }
     .k0t0r-pad { position: fixed; z-index: ${laag}; bottom: 18px; display: grid; gap: 6px;
       touch-action: none; user-select: none; -webkit-user-select: none; }
     .k0t0r-pad.links { left: 18px; grid-template-columns: repeat(3, 64px); grid-template-rows: repeat(3, 64px); }
@@ -93,6 +101,43 @@
     return b;
   }
 
+  // Knop "volledig scherm", direct naast de terugknop (volgt diens plek, ook als een spel die verschuift)
+  function volScherm(terug) {
+    const el = document.documentElement;
+    const vraag = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (!vraag) return; // iPhone-Safari kan dit niet
+    const actief = () => document.fullscreenElement || document.webkitFullscreenElement;
+    const hoek = d => `<svg viewBox="0 0 9 9" width="22" height="22" shape-rendering="crispEdges"><path fill="currentColor" d="${d}"/></svg>`;
+    const GROOT = hoek("M0 0h3v1H1v2H0zM6 0h3v3H8V1H6zM0 6h1v2h2v1H0zM8 6h1v3H6V8h2z");
+    const KLEIN = hoek("M2 0h1v3H0V2h2zM6 0h1v2h2v1H6zM0 6h3v3H2V7H0zM6 6h3v1H7v2H6z");
+    const b = document.createElement("button");
+    b.className = "k0t0r-vol";
+    b.tabIndex = -1;
+    const label = () => { const a = actief(); b.innerHTML = a ? KLEIN : GROOT; b.setAttribute("aria-label", a ? "Klein scherm" : "Volledig scherm"); };
+    b.addEventListener("click", async () => {
+      try {
+        if (actief()) {
+          await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+        } else {
+          await vraag.call(el, { navigationUI: "hide" });
+          if (stand && screen.orientation && screen.orientation.lock) screen.orientation.lock(stand).catch(() => {});
+        }
+      } catch (_) {}
+    });
+    const zet = () => {
+      const r = terug.getBoundingClientRect();
+      b.style.left = Math.round(r.right + 8) + "px";
+      b.style.top = Math.round(r.top + (r.height - 44) / 2) + "px";
+    };
+    document.addEventListener("fullscreenchange", () => { label(); setTimeout(zet, 100); });
+    document.addEventListener("webkitfullscreenchange", () => { label(); setTimeout(zet, 100); });
+    addEventListener("resize", zet);
+    label();
+    document.body.appendChild(b);
+    requestAnimationFrame(zet);
+    setTimeout(zet, 500);
+  }
+
   function plaats() {
     const terug = document.createElement("a");
     terug.className = "k0t0r-terug";
@@ -103,6 +148,7 @@
 
     if (!aanraak) return;
     document.documentElement.classList.add("k0t0r-aanraak");
+    if (opt.vol !== "nee") volScherm(terug);
 
     const heeft = k => knoppen.includes(k);
     const lr = heeft("pijlen") || heeft("links-rechts");

@@ -49,6 +49,8 @@ canvas{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;display:blo
 @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
 /* K0/T0R-terugknop linksonder, zodat hij de teller niet bedekt */
 .k0t0r-terug{top:auto!important;bottom:12px!important}
+/* op aanraakschermen boven de stuurknoppen */
+html.k0t0r-aanraak .k0t0r-terug{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 100px)!important}
 </style>
 </head>
 <body>
@@ -281,6 +283,6 @@ function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;update(dt);draw();h
 fit();px=laneX(4);requestAnimationFrame(loop);
 }
 </script>
-<script src="../../assets/terug.js"></script>
+<script src="../../assets/spel.js" data-knoppen="geen" data-vol="nee"></script>
 </body>
 </html>

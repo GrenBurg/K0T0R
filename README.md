@@ -20,11 +20,14 @@ Kinderspelletjes in de browser — https://grenburg.github.io/K0T0R/
    - `data-actie="Bijt"`: tekst op de actieknop
    - `data-extra="KeyB:Straal,KeyP:Pauze"`: extra kleine knoppen voor andere toetsen
    - `data-laag="4"`: z-index van de knoppen, zodat menu's van het spel erboven liggen
+   - `data-knoppen="geen"`: geen aanraakknoppen (spel heeft eigen bediening)
+   - `data-vol="nee"`: geen knop volledig scherm (als het spel er zelf een heeft)
+   - `data-stand="liggend"` of `"staand"`: stand bij volledig scherm (Android)
    - `data-esc="nee"`: als het spel Esc zelf gebruikt
    - testen op de pc: `?aanraak=1` achter de URL
 3. Zet in `index.html` bij dat spel `klaar: true`.
 
 Lettertype: Press Start 2P (SIL Open Font License, zie `assets/pixel-font/OFL.txt`).
 
-`assets/terug.js` (alleen terugknop, geen aanraakknoppen) blijft bestaan voor spellen
-die zelf al aanraakbediening hebben.
+Op telefoon en tablet staat naast de terugknop een knop "volledig scherm"
+(niet op de iPhone, die ondersteunt dat niet voor websites).
