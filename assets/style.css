@@ -133,6 +133,14 @@ body {
   line-height: 2;
 }
 
+.voet {
+  margin-top: 28px;
+  font-size: 11px;
+  color: var(--geel);
+  text-decoration: none;
+}
+.voet:hover, .voet:focus-visible { text-decoration: underline; outline: none; }
+
 @media (max-width: 800px) {
   .tegels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
