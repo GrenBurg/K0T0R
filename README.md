@@ -10,7 +10,7 @@ Kinderspelletjes in de browser — https://grenburg.github.io/K0T0R/
 | `spellen/plesio/` | Plesio's Avontuur |
 | `spellen/racen/` | Racen |
 | `spellen/pegasus/` | Pegasus vluchtsimulator |
-| `spellen/roestbot/` | Roestbot: zombies op Mars |
+| `spellen/roestbot/` | Roestbot op Mars (in samenwerking met Ysbrand en Hidde) |
 
 ## Een spel toevoegen
 

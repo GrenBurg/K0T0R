@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ROESTBOT - Zombies op Mars</title>
+<title>Roestbot op Mars</title>
 <style>
 html,body{margin:0;height:100%;background:#0b0608;overflow:hidden}
 body{display:flex;align-items:center;justify-content:center}
@@ -31,7 +31,7 @@ const pick=a=>a[(Math.random()*a.length)|0];
 /* ---------- 3x5 pixel font ---------- */
 const FONT={A:'010101111101101',B:'110101110101110',C:'011100100100011',D:'110101101101110',E:'111100110100111',F:'111100110100100',G:'011100101101011',H:'101101111101101',I:'111010010010111',J:'001001001101010',K:'101101110101101',L:'100100100100111',M:'101111111101101',N:'110101101101101',O:'010101101101010',P:'110101110100100',Q:'010101101110011',R:'110101110101101',S:'011100010001110',T:'111010010010010',U:'101101101101111',V:'101101101101010',W:'101101111111101',X:'101101010101101',Y:'101101010010010',Z:'111001010100111',
 '0':'111101101101111','1':'010110010010111','2':'110001010100111','3':'110001010001110','4':'101101111001001','5':'111100110001110','6':'011100111101111','7':'111001010010010','8':'111101111101111','9':'111101111001110',
-'.':'000000000000010',':':'000010000010000','!':'010010010000010','-':'000000111000000','/':'001001010100100','?':'110001010000010',',':'000000000010100',"'":'010010000000000','+':'000010111010000','<':'001010100010001','>':'100010001010100',' ':'000000000000000'};
+'.':'000000000000010',':':'000010000010000','!':'010010010000010','-':'000000111000000','/':'001001010100100','?':'110001010000010',',':'000000000010100',"'":'010010000000000','+':'000010111010000','(':'010100100100010',')':'010001001001010','<':'001010100010001','>':'100010001010100',' ':'000000000000000'};
 function txt(s,x,y,col,sc,al){sc=sc||1;s=String(s).toUpperCase();const w=s.length*4*sc-sc;if(al==='c')x=Math.round(x-w/2);else if(al==='r')x=x-w;ctx.fillStyle=col;
  for(let i=0;i<s.length;i++){const g=FONT[s[i]];if(!g)continue;for(let p=0;p<15;p++)if(g[p]==='1')ctx.fillRect(Math.floor(x+i*4*sc+(p%3)*sc),Math.floor(y+((p/3)|0)*sc),sc,sc);}}
 function txtS(s,x,y,col,sc,al){sc=sc||1;txt(s,x+sc,y+sc,'#000',sc,al);txt(s,x,y,col,sc,al);}
@@ -553,11 +553,11 @@ function drawHUD(){txtS('HP',4,4,'#ffffff');for(let i=0;i<5;i++){R(15+i*7,3,7,7,
 function box(y,h){ctx.fillStyle='rgba(8,4,10,0.8)';ctx.fillRect(0,y,W,h);R(0,y,W,1,'#ff8a2a');R(0,y+h-1,W,1,'#ff8a2a');}
 function draw(){drawMain();if(noticeT>0){noticeT--;R(0,H-14,W,11,'rgba(0,0,0,0.8)');txtS(notice,W/2,H-11,'#ffd24a',1,'c');}}
 function drawMain(){
- if(state==='title'){drawWorld(false);box(12,156);txtS('ROESTBOT',W/2,20,'#ff8a2a',4,'c');txtS('ZOMBIES OP MARS',W/2,44,'#7cbc4a',2,'c');
+ if(state==='title'){drawWorld(false);box(12,156);txtS('ROESTBOT',W/2,20,'#ff8a2a',4,'c');txtS('OP MARS',W/2,44,'#7cbc4a',2,'c');txtS('(IN SAMENWERKING MET YSBRAND EN HIDDE)',W/2,57,'#ffd24a',1,'c');
   ctx.drawImage(ROB.stand.R,14,92,40,40);ctx.drawImage(ZOMB[(frame>>4)%2].L,266,92,40,40);
-  txtS('< > LOPEN   OMHOOG SPRINGEN   OMLAAG BUKKEN',W/2,62,'#ffffff',1,'c');
-  txtS('SPATIE SCHIETEN   M GELUID   P PAUZE   F FULLSCREEN',W/2,71,'#ffffff',1,'c');
-  txtS('WAPENS: A  H  F  G  R  - UIT KISTEN EN VAN GEVANGENEN',W/2,82,'#5ef0ff',1,'c');
+  txtS('< > LOPEN   OMHOOG SPRINGEN   OMLAAG BUKKEN',W/2,68,'#ffffff',1,'c');
+  txtS('SPATIE SCHIETEN   M GELUID   P PAUZE   F FULLSCREEN',W/2,77,'#ffffff',1,'c');
+  txtS('WAPENS: A  H  F  G  R  - UIT KISTEN EN VAN GEVANGENEN',W/2,87,'#5ef0ff',1,'c');
   const ln=(sel>0?'< ':'  ')+'LEVEL '+(sel+1)+': '+THEMES[sel].name+(sel<unlocked?' >':'  ');
   txtS(ln,W/2,100,'#ffd24a',1,'c');txtS(unlocked>0?'KIES LEVEL MET < >':'HAAL LEVELS OM ZE VRIJ TE SPELEN',W/2,110,'#8a8a8a',1,'c');
   if((frame>>5)%2===0)txtS('DRUK OP SPATIE',W/2,124,'#ffd24a',2,'c');
@@ -568,7 +568,7 @@ function drawMain(){
   if(paused){box(70,36);txtS('PAUZE',W/2,78,'#ffffff',2,'c');txtS('P OM DOOR TE GAAN',W/2,94,'#aaaaaa',1,'c');}}
  else if(state==='card'){drawHUD();box(56,66);txtS('LEVEL '+(levelIdx+1)+' / '+LEVELS.length,W/2,64,'#ff8a2a',3,'c');txtS(L.th.name,W/2,86,'#ffffff',2,'c');txtS('EINDBAAS: '+L.th.boss,W/2,104,'#ff6a5a',1,'c');}
  else if(state==='gameover'){drawHUD();box(56,66);txtS('GAME OVER',W/2,64,'#ff4a3a',3,'c');txtS('KILLS: '+kills,W/2,88,'#ffd24a',1,'c');if(stateT>40)txtS('SPATIE: PROBEER DIT LEVEL OPNIEUW',W/2,104,'#ffffff',1,'c');}
- else if(state==='win'){box(40,100);txtS('MISSIE GESLAAGD!',W/2,50,'#6aff7a',2,'c');txtS('DE KOLONIE IS VEILIG',W/2,70,'#ffffff',1,'c');txtS('TOTAAL: '+kills+' KILLS',W/2,86,'#ffd24a',2,'c');txtS('RECORD: '+best,W/2,104,'#ffd24a',1,'c');if(stateT>60)txtS('SPATIE: NOG EEN KEER',W/2,122,'#ffffff',1,'c');}}
+ else if(state==='win'){box(28,126);txtS('MISSIE GESLAAGD!',W/2,36,'#6aff7a',2,'c');txtS('DE KOLONIE IS VEILIG',W/2,54,'#ffffff',1,'c');txtS('TOTAAL: '+kills+' KILLS',W/2,66,'#ffd24a',2,'c');txtS('RECORD: '+best,W/2,82,'#ffd24a',1,'c');R(W/2-60,94,120,1,'#ff8a2a');txtS('ROESTBOT OP MARS',W/2,100,'#ff8a2a',1,'c');txtS('IN SAMENWERKING MET YSBRAND EN HIDDE',W/2,110,'#ffffff',1,'c');if(stateT>60)txtS('SPATIE: NOG EEN KEER',W/2,136,'#ffffff',1,'c');}}
 
 let acc=0,last=performance.now();
 function loop(now){acc+=Math.min(100,now-last);last=now;while(acc>=1000/60){tick();acc-=1000/60;}draw();requestAnimationFrame(loop);}
