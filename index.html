@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
+  <div class="indeling">
   <main class="pagina">
     <h1 style="margin:0"><img class="logo" src="assets/logo.svg" alt="K0/T0R"></h1>
     <p class="ondertitel">Kies een spel</p>
@@ -16,8 +17,41 @@
     <nav class="tegels" id="tegels" aria-label="Spellen"></nav>
 
     <p class="hulp" id="hulp">Pijltjes = kiezen &nbsp;·&nbsp; Enter = spelen</p>
-    <a class="voet" href="gastenboek/">Gastenboek &#9658;</a>
   </main>
+
+  <aside class="zijkolom" aria-labelledby="gb-kop">
+    <a class="gb-knop voet" href="gastenboek/#schrijven">Bericht achterlaten</a>
+    <h2 class="gb-kop" id="gb-kop">Laatste berichten</h2>
+    <div class="gb-lijst" id="gb-lijst"><p class="gb-leeg">Berichten laden…</p></div>
+    <a class="gb-alle voet" href="gastenboek/">Alle berichten &#9658;</a>
+  </aside>
+  </div>
+
+  <script src="assets/gastenboek.js"></script>
+  <script>
+    (async () => {
+      const lijst = document.getElementById("gb-lijst");
+      const leeg = tekst => { const p = document.createElement("p"); p.className = "gb-leeg"; p.textContent = tekst; lijst.replaceChildren(p); };
+      try {
+        const berichten = (await haalBerichten()).slice(0, 5);
+        if (!berichten.length) return leeg("Nog geen berichten. Schrijf jij de eerste?");
+        lijst.replaceChildren(...berichten.map(b => {
+          const a = document.createElement("a");
+          a.className = "gb-bericht"; a.href = "gastenboek/";
+          const wie = document.createElement("span"); wie.className = "gb-wie"; wie.textContent = b.naam;
+          const wanneer = document.createElement("span"); wanneer.className = "gb-wanneer"; wanneer.textContent = gbDatum(b.datum);
+          const p = document.createElement("p");
+          p.textContent = b.bericht.length > 110 ? b.bericht.slice(0, 107).trimEnd() + "…" : b.bericht;
+          a.append(wie, wanneer, p);
+          if (b.reactie) { const r = document.createElement("span"); r.className = "gb-reactie"; r.textContent = "Reactie van K0/T0R \u2713"; a.append(r); }
+          return a;
+        }));
+        // alleen hele berichten tonen: wat niet past, valt weg
+        const pas = () => { while (lijst.children.length > 1 && lijst.scrollHeight > lijst.clientHeight + 1) lijst.lastElementChild.remove(); };
+        pas();
+      } catch (_) { leeg("Berichten konden niet geladen worden."); }
+    })();
+  </script>
 
   <script>
     // Zet "klaar: true" zodra een spel in spellen/<map>/index.html staat.

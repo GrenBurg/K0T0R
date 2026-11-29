@@ -44,7 +44,7 @@
     <a class="terug-link" href="../">◄ Terug naar de spellen</a>
     <h1 class="kop">Gastenboek</h1>
 
-    <form id="form" autocomplete="off">
+    <form id="schrijven" autocomplete="off">
       <label>Naam
         <input id="naam" maxlength="40" required>
       </label>
@@ -64,9 +64,9 @@
     </section>
   </main>
 
+  <script src="../assets/gastenboek.js"></script>
   <script>
-    // URL van de Apps Script web-app (zie apps-script.gs)
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbynE12QcSvpVCY1Ly6cwMpt4N3AYoC03Ie5l5zBxD7Nj8kuejrCqGVwlSvql1uYHYTTNg/exec";
+    const SCRIPT_URL = GASTENBOEK_URL;
 
     const $ = id => document.getElementById(id);
     const lijst = $("lijst"), status = $("status"), knop = $("knop");
@@ -75,10 +75,8 @@
 
     function zet(tekst, soort) { status.textContent = tekst; status.className = "status " + (soort || ""); }
 
-    function datum(iso) {
-      const d = new Date(iso);
-      return isNaN(d) ? "" : d.toLocaleDateString("nl-NL", { day: "numeric", month: "long", year: "numeric" });
-    }
+    const datum = gbDatum;
+    if (location.hash === "#schrijven") $("naam").focus();
 
     function toon(berichten) {
       lijst.replaceChildren();
@@ -106,9 +104,7 @@
     async function laad() {
       if (!SCRIPT_URL) { toon([]); return; }
       try {
-        const res = await fetch(SCRIPT_URL);
-        const data = await res.json();
-        toon(data.berichten || []);
+        toon(await haalBerichten());
       } catch (_) {
         lijst.replaceChildren();
         const p = document.createElement("p"); p.className = "leeg";
@@ -117,7 +113,7 @@
       }
     }
 
-    $("form").addEventListener("submit", async e => {
+    $("schrijven").addEventListener("submit", async e => {
       e.preventDefault();
       const naam = $("naam").value.trim(), bericht = $("bericht").value.trim();
       if (!naam) { zet("Vul je naam in.", "fout"); $("naam").focus(); return; }
