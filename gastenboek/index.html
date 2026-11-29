@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gastenboek · K0/T0R</title>
+  <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/style.css">
+  <style>
+    .boek { width: 100%; max-width: 720px; }
+    .terug-link { align-self: flex-start; color: var(--geel); font-size: 11px; text-decoration: none; margin-bottom: 28px; }
+    .terug-link:hover { text-decoration: underline; }
+    h1.kop { color: var(--geel); font-size: 22px; margin: 0 0 28px; text-align: center; }
+    form, .bericht { border: 4px solid var(--wit); background: var(--nacht-donker); box-shadow: 8px 8px 0 #0c0e1f; }
+    form { padding: 20px; margin-bottom: 36px; display: flex; flex-direction: column; gap: 14px; }
+    label { font-size: 11px; color: var(--lucht); }
+    input, textarea, button { font-family: var(--pixel); font-size: 12px; }
+    input, textarea { width: 100%; margin-top: 8px; padding: 12px; background: var(--nacht); color: var(--wit);
+      border: 3px solid var(--lucht); outline: none; line-height: 1.8; }
+    input:focus, textarea:focus { border-color: var(--geel); }
+    textarea { min-height: 120px; resize: vertical; }
+    .val { position: absolute; left: -9999px; } /* onzichtbaar veld tegen robots */
+    .rij { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .teller { font-size: 9px; color: var(--lucht); opacity: 0.8; }
+    button { padding: 12px 18px; background: var(--roze); color: #3a0b24; border: 4px solid var(--wit); cursor: pointer;
+      box-shadow: 4px 4px 0 #0c0e1f; }
+    button:hover:not(:disabled) { border-color: var(--geel); }
+    button:disabled { opacity: 0.6; cursor: default; }
+    .status { font-size: 10px; line-height: 1.8; min-height: 18px; }
+    .status.fout { color: var(--roze); }
+    .status.goed { color: var(--turkoois); }
+    .lijst { display: flex; flex-direction: column; gap: 22px; }
+    .bericht { padding: 16px 18px; }
+    .bericht .wie { font-size: 12px; color: var(--geel); }
+    .bericht .wanneer { font-size: 9px; color: var(--lucht); opacity: 0.8; margin-left: 8px; }
+    .bericht p { font-size: 11px; line-height: 2; margin: 12px 0 0; white-space: pre-wrap; word-break: break-word; }
+    .reactie { margin-top: 14px; padding: 12px 14px; border-left: 4px solid var(--turkoois); background: var(--nacht); }
+    .reactie b { font-size: 10px; font-weight: 400; color: var(--turkoois); }
+    .leeg { font-size: 11px; color: var(--lucht); text-align: center; line-height: 2; }
+  </style>
+</head>
+<body>
+  <main class="pagina boek" style="margin:0 auto">
+    <a class="terug-link" href="../">◄ Terug naar de spellen</a>
+    <h1 class="kop">Gastenboek</h1>
+
+    <form id="form" autocomplete="off">
+      <label>Naam
+        <input id="naam" maxlength="40" required>
+      </label>
+      <label>Bericht
+        <textarea id="bericht" maxlength="500" required></textarea>
+      </label>
+      <label class="val" aria-hidden="true">Website <input id="website" tabindex="-1"></label>
+      <div class="rij">
+        <span class="teller" id="teller">0 / 500</span>
+        <button type="submit" id="knop">Verstuur</button>
+      </div>
+      <div class="status" id="status" role="status"></div>
+    </form>
+
+    <section class="lijst" id="lijst" aria-live="polite">
+      <p class="leeg">Berichten laden…</p>
+    </section>
+  </main>
+
+  <script>
+    // URL van de Apps Script web-app (zie apps-script.gs)
+    const SCRIPT_URL = "";
+
+    const $ = id => document.getElementById(id);
+    const lijst = $("lijst"), status = $("status"), knop = $("knop");
+
+    $("bericht").addEventListener("input", e => { $("teller").textContent = e.target.value.length + " / 500"; });
+
+    function zet(tekst, soort) { status.textContent = tekst; status.className = "status " + (soort || ""); }
+
+    function datum(iso) {
+      const d = new Date(iso);
+      return isNaN(d) ? "" : d.toLocaleDateString("nl-NL", { day: "numeric", month: "long", year: "numeric" });
+    }
+
+    function toon(berichten) {
+      lijst.replaceChildren();
+      if (!berichten.length) {
+        const p = document.createElement("p"); p.className = "leeg";
+        p.textContent = "Nog geen berichten. Schrijf jij de eerste?";
+        lijst.append(p); return;
+      }
+      for (const b of berichten) {
+        const art = document.createElement("article"); art.className = "bericht";
+        const wie = document.createElement("span"); wie.className = "wie"; wie.textContent = b.naam;
+        const wanneer = document.createElement("span"); wanneer.className = "wanneer"; wanneer.textContent = datum(b.datum);
+        const p = document.createElement("p"); p.textContent = b.bericht;
+        art.append(wie, wanneer, p);
+        if (b.reactie) {
+          const r = document.createElement("div"); r.className = "reactie";
+          const kop = document.createElement("b"); kop.textContent = "Reactie van K0/T0R:";
+          const rp = document.createElement("p"); rp.textContent = b.reactie;
+          r.append(kop, rp); art.append(r);
+        }
+        lijst.append(art);
+      }
+    }
+
+    async function laad() {
+      if (!SCRIPT_URL) { toon([]); return; }
+      try {
+        const res = await fetch(SCRIPT_URL);
+        const data = await res.json();
+        toon(data.berichten || []);
+      } catch (_) {
+        lijst.replaceChildren();
+        const p = document.createElement("p"); p.className = "leeg";
+        p.textContent = "Berichten konden niet geladen worden. Probeer het later nog eens.";
+        lijst.append(p);
+      }
+    }
+
+    $("form").addEventListener("submit", async e => {
+      e.preventDefault();
+      const naam = $("naam").value.trim(), bericht = $("bericht").value.trim();
+      if (!naam) { zet("Vul je naam in.", "fout"); $("naam").focus(); return; }
+      if (!bericht) { zet("Schrijf een bericht.", "fout"); $("bericht").focus(); return; }
+      let laatst = 0; try { laatst = Number(localStorage.getItem("k0t0r-gb") || 0); } catch (_) {}
+      if (Date.now() - laatst < 60000) { zet("Wacht even een minuutje voor je volgende bericht.", "fout"); return; }
+      if (!SCRIPT_URL) { zet("Het gastenboek is nog niet aangesloten.", "fout"); return; }
+
+      knop.disabled = true; zet("Versturen…");
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ naam, bericht, website: $("website").value }),
+        });
+        const data = await res.json();
+        if (data.ok) {
+          try { localStorage.setItem("k0t0r-gb", String(Date.now())); } catch (_) {}
+          $("bericht").value = ""; $("teller").textContent = "0 / 500";
+          zet("Bedankt! Je bericht staat erin.", "goed");
+          laad();
+        } else {
+          zet(data.fout === "druk" ? "Het is even te druk. Probeer het zo nog eens." : "Dat lukte niet. Controleer naam en bericht.", "fout");
+        }
+      } catch (_) {
+        zet("Versturen lukte niet. Probeer het later nog eens.", "fout");
+      } finally {
+        knop.disabled = false;
+      }
+    });
+
+    laad();
+  </script>
+</body>
+</html>

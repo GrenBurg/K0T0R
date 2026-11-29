@@ -16,6 +16,7 @@
     <nav class="tegels" id="tegels" aria-label="Spellen"></nav>
 
     <p class="hulp" id="hulp">Pijltjes = kiezen &nbsp;·&nbsp; Enter = spelen</p>
+    <a class="voet" href="gastenboek/">Gastenboek &#9658;</a>
   </main>
 
   <script>
@@ -62,6 +63,7 @@
     kies(0);
 
     document.addEventListener("keydown", e => {
+      if (document.activeElement && document.activeElement.classList.contains("voet")) return;
       const kolommen = getComputedStyle(nav).gridTemplateColumns.split(" ").length;
       if (e.key === "ArrowRight") kies(gekozen + 1);
       else if (e.key === "ArrowLeft") kies(gekozen - 1);
