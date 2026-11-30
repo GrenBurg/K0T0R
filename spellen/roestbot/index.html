@@ -66,7 +66,7 @@ const HOST={tied:sp(["","","....kkkk........","...kaaaak.......","...kassak.....
 const ENERGY=sp(["..kkkk..","..kGGk..","kkkkkkkk","kgYYYYgk","kgYYwYgk","kgYwwYgk","kgwwYYgk","kgYwYYgk","kgYYYYgk","kggggggk","kkkkkkkk"],{k:'#14101a',g:'#d0d8e0',G:'#7c8494',Y:'#9dff4a',w:'#ffffff'});
 
 /* ---------- weapons ---------- */
-const WPN={B:{name:'BLASTER',cool:11,ammo:0,col:'#5ef0ff'},A:{name:'AUTO-LASER',cool:8,ammo:120,col:'#ff4af0'},H:{name:'GATLING-LASER',cool:3,ammo:260,col:'#ffe14a'},
+const WPN={B:{name:'NOOB-KANON',cool:11,ammo:0,col:'#5ef0ff'},A:{name:'AUTO-LASER',cool:8,ammo:120,col:'#ff4af0'},H:{name:'GATLING-LASER',cool:3,ammo:260,col:'#ffe14a'},
  F:{name:'VLAMMENWERPER',cool:4,ammo:150,col:'#ff7a2a'},G:{name:'GRANAATWERPER',cool:22,ammo:20,col:'#7cff5a'},R:{name:'RAKETWERPER',cool:24,ammo:20,col:'#ff4a4a'}};
 
 /* ---------- themes ---------- */
@@ -562,7 +562,7 @@ function drawWorld(showPlayer){const th=L.th;let sx=0,sy=0;if(shake>0){const m=M
  ctx.fillStyle=th.storm?'rgba(240,200,150,0.6)':'rgba(255,220,180,0.35)';const nd=th.storm?120:34;for(let i=0;i<nd;i++){const d=dust[i];ctx.fillRect(Math.floor(d.x),Math.floor(d.y),th.storm?2:1,1);}}
 function drawHUD(){txtS('HP',4,4,'#ffffff');for(let i=0;i<5;i++){R(15+i*7,3,7,7,'#000');R(16+i*7,4,5,5,i<P.hp?(P.hp<=2&&frame%30<15?'#ff4a3a':'#6aff5a'):'#3a2a2a');}
  ctx.drawImage(ROB.stand.R,0,0,16,7,54,2,16,7);txtS('X'+Math.max(0,lives),70,4,'#ffffff');
- if(P.wpn==='B')txtS('BLASTER',4,13,'#5ef0ff');else txtS(WPN[P.wpn].name+' '+P.ammo,4,13,WPN[P.wpn].col);
+ if(P.wpn==='B')txtS('NOOB-KANON',4,13,'#5ef0ff');else txtS(WPN[P.wpn].name+' '+P.ammo,4,13,WPN[P.wpn].col);
  txtS('KILLS '+String(kills).padStart(3,'0'),W-4,4,'#ffd24a',1,'r');txtS('HYDRAZINE',W-50,13,'#ff8a2a',1,'r');R(W-47,12,44,7,'#000');R(W-46,13,42,5,'#3a1a10');R(W-46,13,Math.round(42*P.fuel/600),5,P.fuel<120&&frame%30<15?'#ff4a3a':'#ff8a2a');
  if(L.locked&&boss.alive){txtS(L.th.boss,W/2,4,'#ff6a5a',1,'c');R(W/2-61,12,122,6,'#000');R(W/2-60,13,120,4,'#3a1a1a');R(W/2-60,13,Math.max(0,Math.round(120*boss.hp/boss.max)),4,frame%20<10&&boss.flash?'#ffffff':'#ff4a3a');}
  else txtS('LEVEL '+(levelIdx+1),W/2,4,'#ffffff',1,'c');
