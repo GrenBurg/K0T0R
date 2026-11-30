@@ -43,7 +43,13 @@
           const p = document.createElement("p");
           p.textContent = b.bericht.length > 110 ? b.bericht.slice(0, 107).trimEnd() + "…" : b.bericht;
           a.append(wie, wanneer, p);
-          if (b.reactie) { const r = document.createElement("span"); r.className = "gb-reactie"; r.textContent = "Reactie van K0/T0R \u2713"; a.append(r); }
+          if (b.reactie) {
+            const r = document.createElement("div"); r.className = "gb-reactie";
+            const kop = document.createElement("span"); kop.className = "gb-reactie-kop"; kop.textContent = "Reactie van K0/T0R:";
+            const rp = document.createElement("p");
+            rp.textContent = b.reactie.length > 90 ? b.reactie.slice(0, 87).trimEnd() + "\u2026" : b.reactie;
+            r.append(kop, rp); a.append(r);
+          }
           return a;
         }));
         // alleen hele berichten tonen: wat niet past, valt weg
