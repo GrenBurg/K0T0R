@@ -44,10 +44,19 @@
           p.textContent = b.bericht.length > 110 ? b.bericht.slice(0, 107).trimEnd() + "…" : b.bericht;
           a.append(wie, wanneer, p);
           if (b.reactie) {
+            // ingeklapt: eerst alleen "Reactie van K0/T0R", klik om de tekst te tonen
             const r = document.createElement("div"); r.className = "gb-reactie";
-            const kop = document.createElement("span"); kop.className = "gb-reactie-kop"; kop.textContent = "Reactie van K0/T0R:";
-            const rp = document.createElement("p");
+            const kop = document.createElement("button"); kop.type = "button"; kop.className = "gb-reactie-kop";
+            kop.textContent = "Reactie van K0/T0R [+]"; kop.setAttribute("aria-expanded", "false");
+            const rp = document.createElement("p"); rp.hidden = true;
             rp.textContent = b.reactie.length > 90 ? b.reactie.slice(0, 87).trimEnd() + "\u2026" : b.reactie;
+            kop.addEventListener("click", e => {
+              e.preventDefault(); e.stopPropagation();
+              const open = rp.hidden; rp.hidden = !open;
+              kop.textContent = "Reactie van K0/T0R " + (open ? "[-]" : "[+]");
+              kop.setAttribute("aria-expanded", String(open));
+              r.classList.toggle("open", open);
+            });
             r.append(kop, rp); a.append(r);
           }
           return a;
