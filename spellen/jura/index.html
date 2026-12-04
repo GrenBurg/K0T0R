@@ -26,7 +26,7 @@ html,body,canvas{touch-action:none;-webkit-user-select:none;user-select:none;-we
 {
 'use strict';
 /* ===== pixel-renderer: pixelkit/pixelkit.js ===== */
-const {BAY,hx,cl,h2,ramp,cr,Sprite,eye,line,darken}=Pixelkit;
+const {BAY,hx,cl,h2,ramp,cr,Sprite,eye,line,darken,rand,licht,img}=Pixelkit;
 
 /* ===== species ===== */
 // j: 1 = jong, 0.5 = tiener, 0 = volwassen ; L = length px ; ph = swim phase
@@ -334,33 +334,47 @@ Object.assign(window.SPECIES,{ammonite,proeryon,croc,squaloraja,seirocrinus});
 PAL.cor={back:ramp(['#241a10','#4a3826','#74583a','#9c7e56','#c4a67a','#e4d2aa'],7),body:ramp(['#3a1c16','#6a3428','#9a5640','#c47e5e'],4)};
 Object.assign(window.SPECIES,{coroniceras});
 
-function ammShell(s,o){const R=s*0.5,k=o.k,rot=o.rot??1.45,eg=o.eg??0.14,T=Math.PI*1.3,W=Math.ceil(s*1.75+8),H=Math.ceil(s*1.25+8),cx=Math.round(W*0.4),cy=Math.round(H*0.44),c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),id=g.createImageData(W,H),D=id.data;
- const wh=t=>R*Math.exp(-t*k)*(1+eg*Math.pow(Math.max(0,1-t/T),2)),ramp=o.ramp,Lx=-0.45,Ly=-0.65,Lz=0.62,BAY4=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+// Ammonieten: de schelp is een wiskundige spiraal (eigen normaal per pixel), maar licht, rand en
+// lijfje komen uit de pixelkit, net als bij de andere dieren.
+function ammShell(s,o){const R=s*0.5,k=o.k,rot=o.rot??1.45,eg=o.eg??0.14,T=Math.PI*1.3,W=Math.ceil(s*1.75+8),H=Math.ceil(s*1.25+8),cx=Math.round(W*0.4),cy=Math.round(H*0.44),D=new Uint8ClampedArray(W*H*4);
+ const wh=t=>R*Math.exp(-t*k)*(1+eg*Math.pow(Math.max(0,1-t/T),2)),rp=o.ramp;
  const put=(x,y,col)=>{const i=(y*W+x)*4;D[i]=col[0];D[i+1]=col[1];D[i+2]=col[2];D[i+3]=255;};
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const dx=x+0.5-cx,dy=y+0.5-cy,r=Math.hypot(dx,dy);if(r>R*(1+eg)+0.5)continue;let a=Math.atan2(dy,dx)-rot;a=((a%(Math.PI*2))+Math.PI*2)%(Math.PI*2);
   let t=a;if(wh(t)<r)continue;while(wh(t+Math.PI*2)>=r&&t<80)t+=Math.PI*2;const ro=wh(t),ri=wh(t+Math.PI*2);let f=(r-ri)/Math.max(0.4,ro-ri);f=cl(f,0,1);
-  if(r<1.2){put(x,y,ramp[0]);continue;}
+  if(r<1.2){put(x,y,rp[0]);continue;}
   const ux=dx/(r||1),uy=dy/(r||1),cth=-Math.cos(Math.PI*f),sth=Math.sin(Math.PI*f);let nx=ux*cth,ny=uy*cth,nz=sth;
   const N=o.ribs(t),phase=t*N+f*o.bend,rib=Math.sin(phase),ribA=o.ribAmp(f)*(t<0.5?t/0.5:1);nx+=-Math.cos(phase)*ribA*0.6*(-uy);ny+=-Math.cos(phase)*ribA*0.6*(ux);
-  const nl=Math.hypot(nx,ny,nz)||1;let li=Math.max(0,(nx*Lx+ny*Ly+nz*Lz)/nl);li=0.18+0.82*li;
+  let li=0.22+0.78*licht(nx,ny,nz);
   if(o.band&&Math.sin(t*o.band.n)>o.band.th)li*=0.82;
-  let v=li*(ramp.length-1)+(o.ribC&&t>0.35?(rib>0.55?o.ribC:rib<-0.5?-o.ribC:0)*(0.4+0.6*f):0);
+  let v=li*(rp.length-1)+(o.ribC&&t>0.35?(rib>0.55?o.ribC:rib<-0.5?-o.ribC:0)*(0.4+0.6*f):0);
   if(t<0.12)v+=0.8;else if(t<0.2)v-=1.4;
   if(f<0.07||(o.keel&&f>0.93&&Math.floor(t*60)%2))v-=1.6;
-  const fl=Math.floor(v),fr=v-fl,th=(BAY4[(y&3)*4+(x&3)]+0.5)/16;const idx=cl(fl+(fr>0.5+(th-0.5)*0.7?1:0),0,ramp.length-1);put(x,y,ramp[idx]);}
- for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4;if(D[i+3])continue;let n=0,s2=[0,0,0];for(const [ex,ey] of [[1,0],[-1,0],[0,1],[0,-1]]){const xx=x+ex,yy=y+ey;if(xx<0||yy<0||xx>=W||yy>=H)continue;const j=(yy*W+xx)*4;if(D[j+3]===255){n++;s2[0]+=D[j];s2[1]+=D[j+1];s2[2]+=D[j+2];}}if(n){D[i]=s2[0]/n*0.35;D[i+1]=s2[1]/n*0.33;D[i+2]=s2[2]/n*0.3;D[i+3]=254;}}
- g.putImageData(id,0,0);const am=(wh(0)+wh(Math.PI*2))/2,hx=cx+Math.cos(rot)*am,hy=cy+Math.sin(rot)*am,dir=rot-Math.PI/2,hr=(wh(0)-wh(Math.PI*2))*0.5;
- return {c,g,W,H,cx,cy,R,hx,hy,dir,hr};}
-function ammBody(sh,s,ph,j,o){const {g,R,hx,hy,dir,hr}=sh,ca=Math.cos(dir),sa=Math.sin(dir),bx=hx+ca*hr*0.35,by=hy+sa*hr*0.35;
- if(o.shut){g.fillStyle='#120c08';g.beginPath();g.ellipse(hx,hy,hr*0.22,hr*0.92,dir,0,7);g.fill();g.fillStyle='#3a2a1c';g.beginPath();g.ellipse(hx-ca*hr*0.08,hy-sa*hr*0.08,hr*0.12,hr*0.7,dir,0,7);g.fill();return {canvas:()=>sh.c};}
- const tent=o.tent,n=tent.n;for(let k=n-1;k>=0;k--){const a0=dir+0.15-0.4+k*(0.8/(n-1)),l=R*tent.len*(0.75+0.35*h2(k,5)),seg=Math.max(8,Math.round(l*1.3));for(let i=0;i<=seg;i++){const t=i/seg,a=a0+Math.sin(ph*1.2+k*0.9+t*3.2)*0.32*t,x=bx+Math.cos(a)*l*t,y=by+Math.sin(a)*l*t+t*t*R*0.1,w=Math.max(1,Math.round((1-t*0.8)*Math.max(1,R*0.035)));g.fillStyle=t>0.85?tent.tip:(k%2?tent.c1:tent.c2);g.fillRect(Math.round(x),Math.round(y),w,w);}}
- const hood=g.createRadialGradient(bx-hr*0.2,by-hr*0.4,1,bx,by,hr*1.1);hood.addColorStop(0,o.hood[0]);hood.addColorStop(0.6,o.hood[1]);hood.addColorStop(1,o.hood[2]);g.fillStyle=hood;g.beginPath();g.ellipse(bx,by,hr*0.55,hr*0.9,dir,0,7);g.fill();
- const er=Math.max(1,R*0.05*(1+0.4*j)),ex=bx+ca*hr*0.1-sa*(-hr*0.3),ey=by+sa*hr*0.1+ca*(-hr*0.3);g.fillStyle='#c8a848';g.beginPath();g.arc(ex,ey,er,0,7);g.fill();g.fillStyle='#0a0806';g.fillRect(Math.round(ex-er*0.7),Math.round(ey-Math.max(0.5,er*0.25)),Math.max(1,Math.round(er*1.4)),Math.max(1,Math.round(er*0.5)));if(er>2){g.fillStyle='#fff8e0';g.fillRect(Math.round(ex-er*0.4),Math.round(ey-er*0.6),1,1);}
- return {canvas:()=>sh.c};}
+  const fl=Math.floor(v),fr=v-fl,th=(BAY[(y&3)*4+(x&3)]+0.5)/16;const idx=cl(fl+(fr>0.5+(th-0.5)*0.7?1:0),0,rp.length-1);put(x,y,rp[idx]);}
+ const am=(wh(0)+wh(Math.PI*2))/2,hx=cx+Math.cos(rot)*am,hy=cy+Math.sin(rot)*am,dir=rot-Math.PI/2,hr=(wh(0)-wh(Math.PI*2))*0.5;
+ return {D,W,H,cx,cy,R,hx,hy,dir,hr};}
+// gedraaide ellips als punten (voor Sprite.poly)
+const rotEll=(cx,cy,rx,ry,a)=>{const p=[],ca=Math.cos(a),sa=Math.sin(a);for(let i=0;i<24;i++){const t=i/24*Math.PI*2,ex=Math.cos(t)*rx,ey=Math.sin(t)*ry;p.push([cx+ca*ex-sa*ey,cy+sa*ex+ca*ey]);}return p;};
+// legt een Sprite-laag (zonder eigen rand) over de schelp; randen tegen de schelp krijgen de scheidingsrand
+function overlay(D,W,H,S){const q=S.render({rand:false}).px,m=new Uint8Array(W*H);for(let i=0;i<W*H;i++)if(q[i*4+3])m[i]=1;
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(!m[i])continue;let f=1;
+  for(const [dx,dy] of [[0,1],[1,0],[-1,0],[0,-1]]){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=W||yy>=H)continue;const j=yy*W+xx;if(!m[j]&&D[j*4+3]){f=Pixelkit.STIJL.scheiding;break;}}
+  for(let c=0;c<3;c++)D[i*4+c]=q[i*4+c]*f;D[i*4+3]=255;}}
+function ammBody(sh,s,ph,j,o){const {D,W,H,R,hx,hy,dir,hr}=sh,ca=Math.cos(dir),sa=Math.sin(dir),bx=hx+ca*hr*0.35,by=hy+sa*hr*0.35;
+ if(o.shut){const S=Sprite(W,H);S.layer({ramps:[o.lid[0]],R:Math.max(1,hr*0.15)}).poly(rotEll(hx,hy,hr*0.22,hr*0.92,dir),false);
+  S.layer({ramps:[o.lid[1]],R:Math.max(1,hr*0.1),sep:1}).poly(rotEll(hx-ca*hr*0.08,hy-sa*hr*0.08,hr*0.12,hr*0.7,dir),false);overlay(D,W,H,S);return img(rand(D,W,H),W,H);}
+ const tent=o.tent,n=tent.n,tc=tent.ramp,put=(x,y,c)=>{if(x<0||y<0||x>=W||y>=H)return;const i=(y*W+x)*4;D[i]=c[0];D[i+1]=c[1];D[i+2]=c[2];D[i+3]=255;};
+ for(let k=n-1;k>=0;k--){const a0=dir+0.15-0.4+k*(0.8/(n-1)),l=R*tent.len*(0.75+0.35*h2(k,5)),seg=Math.max(8,Math.round(l*1.3));for(let i=0;i<=seg;i++){const t=i/seg,a=a0+Math.sin(ph*1.2+k*0.9+t*3.2)*0.32*t,x=bx+Math.cos(a)*l*t,y=by+Math.sin(a)*l*t+t*t*R*0.1,w=Math.max(1,Math.round((1-t*0.8)*Math.max(1,R*0.035)));
+  const c=t>0.85?tc[2]:(k%2?tc[1]:tc[0]);for(let yy=0;yy<w;yy++)for(let xx=0;xx<w;xx++)put(Math.round(x)+xx,Math.round(y)+yy,c);}}
+ const S=Sprite(W,H);S.layer({ramps:[o.hood],R:Math.max(1.5,hr*0.45),spec:0.15}).poly(rotEll(bx,by,hr*0.55,hr*0.9,dir),false);overlay(D,W,H,S);
+ const im=img(D,W,H),er=Math.max(1,R*0.05*(1+0.4*j)),ex=bx+ca*hr*0.1-sa*(-hr*0.3),ey=by+sa*hr*0.1+ca*(-hr*0.3);
+ for(let y=Math.floor(ey-er-1);y<=ey+er+1;y++)for(let x=Math.floor(ex-er-1);x<=ex+er+1;x++){const dd=Math.hypot(x+0.5-ex,y+0.5-ey);if(dd<=er+0.2){const sh2=0.6+0.4*cl((ey-(y+0.5))/er*0.5+0.6,0,1);im.put(x,y,Pixelkit.hx('#c8a848').map(v=>v*sh2));}} // pixelkit:ok (oog)
+ const sw=Math.max(1,Math.round(er*1.4)),shh=Math.max(1,Math.round(er*0.5));for(let y=0;y<shh;y++)for(let x=0;x<sw;x++)im.put(Math.round(ex-er*0.7)+x,Math.round(ey-Math.max(0.5,er*0.25))+y,'#0a0806'); // pixelkit:ok (pupil)
+ if(er>2)im.put(ex-er*0.4,ey-er*0.6,'#fff8e0'); // pixelkit:ok (glans in het oog)
+ return img(rand(D,W,H),W,H);}
 function ammonite(L,j,ph=0,shut=false){const sh=ammShell(L,{k:0.1,eg:0.16,ramp:ramp(['#2a1e14','#5a4430','#8a6e4c','#b49870','#d8c094','#f0e2bc'],8),ribs:t=>34+t*0.7,bend:1.1,ribAmp:f=>0.35+0.5*f,band:{n:3,th:0.85},ribC:0.6});
- return ammBody(sh,L,ph,j,{shut,tent:{n:9,len:0.85,c1:'#b0624a',c2:'#8a4434',tip:'#d89078'},hood:['#c88068','#8a4434','#4a1e16']});}
+ return ammBody(sh,L,ph,j,{shut,tent:{n:9,len:0.85,ramp:ramp(['#8a4434','#b0624a','#d89078'],3)},hood:ramp(['#4a1e16','#8a4434','#c88068'],5),lid:[ramp(['#0a0604','#120c08','#1e140c'],3),ramp(['#2a1e14','#3a2a1c','#4a3826'],3)]});}
 function coroniceras(L,j,ph=0){const sh=ammShell(L,{k:0.085,eg:0.12,ramp:ramp(['#241a10','#4e3c28','#7a6042','#a6865e','#ccae82','#ead6ac'],8),ribs:t=>20+t*0.3,bend:0.2,ribAmp:f=>f>0.8?1.0:0.5,keel:true,ribC:1.1});
- return ammBody(sh,L,ph,j,{tent:{n:11,len:0.8,c1:'#9a5640',c2:'#7a3c2c',tip:'#c47e5e'},hood:['#b06a52','#7a3c2c','#3e1a12']});}
+ return ammBody(sh,L,ph,j,{tent:{n:11,len:0.8,ramp:ramp(['#7a3c2c','#9a5640','#c47e5e'],3)},hood:ramp(['#3e1a12','#7a3c2c','#b06a52'],5)});}
 Object.assign(window.SPECIES,{ammonite,coroniceras});
 PAL.lep={back:ramp(['#0c1210','#1c2a22','#2e4232','#485e40','#6e7c50','#9a9c64'],7),flank:ramp(['#1a1e16','#34402a','#566038','#7e8448','#aaaa60','#d4cc84'],8),belly:ramp(['#3a3a2a','#6a6a4a','#9e9a72','#cac498','#e8e2bc'],6),fin:ramp(['#101612','#24302a','#3e4c3e','#607058'],4)};
 function lepidotes(L,j,ph=0){const P=PAL.lep,dep=1-0.15*j,{W,H,X,cy}=mk(L,0.5,3),Y=v=>cy+v*L,T=a=>a.map(p=>[X(p[0]),Y(p[1]+Math.sin(ph-p[0]*4)*0.04*Math.max(0,0.45-p[0]))]),S=Sprite(W,H),D=a=>a.map(p=>[p[0],p[1]*dep]);

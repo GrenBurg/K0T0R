@@ -19,6 +19,23 @@ function ramp(stops,n){const S=stops.map(hx),o=[];for(let i=0;i<n;i++){const p=i
 function cr(pts,closed,sub){const o=[],n=pts.length;const g=i=>closed?pts[(i+n)%n]:pts[cl(i,0,n-1)];
  const last=closed?n:n-1;for(let i=0;i<last;i++){const p0=g(i-1),p1=g(i),p2=g(i+1),p3=g(i+2);for(let s=0;s<sub;s++){const t=s/sub,t2=t*t,t3=t2*t;
   o.push([0,1].map(j=>0.5*((2*p1[j])+(-p0[j]+p2[j])*t+(2*p0[j]-5*p1[j]+4*p2[j]-p3[j])*t2+(-p0[j]+3*p1[j]-3*p2[j]+p3[j])*t3)));}}if(!closed)o.push(pts[n-1]);return o;}
+// Rand (sel-out): elke lege pixel naast de vorm wordt een donkere versie van zijn buren.
+// px = RGBA-array (W*H*4). Geeft een nieuwe array terug.
+function rand(px,W,H){
+ const o2=new Uint8ClampedArray(px);
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(px[i*4+3])continue;let s=[0,0,0],n=0,up=0;
+  for(const [dx,dy] of [[0,1],[1,0],[-1,0],[0,-1]]){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=W||yy>=H)continue;const j=yy*W+xx;if(px[j*4+3]>200){s[0]+=px[j*4];s[1]+=px[j*4+1];s[2]+=px[j*4+2];n++;if(dy===1)up=1;}}
+  if(n){const f=up?STIJL.randOnder:STIJL.randElders;o2[i*4]=s[0]/n*f;o2[i*4+1]=s[1]/n*f;o2[i*4+2]=s[2]/n*f+6;o2[i*4+3]=255;}}
+ return o2;
+}
+// Belichting voor een eigen normaal (nx,ny,nz; y omlaag): 0..1, met het licht uit STIJL.
+function licht(nx,ny,nz){const L=STIJL.licht,ln=Math.hypot(L[0],L[1],L[2]),nl=Math.hypot(nx,ny,nz)||1;return Math.max(0,(nx*L[0]+ny*L[1]+nz*L[2])/(nl*ln));}
+// Een plaatje (RGBA-array) met put/get/canvas, zoals Sprite.render() teruggeeft.
+function img(o2,W,H){
+ return {px:o2,W,H,put(x,y,c,a){x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=W||y>=H)return;const k=(y*W+x)*4,cc=typeof c==='string'?hx(c):c;const al=a===undefined?1:a;for(let j=0;j<3;j++)o2[k+j]=o2[k+j]*(1-al)+cc[j]*al;o2[k+3]=255;},
+  get(x,y){x=Math.round(x);y=Math.round(y);const k=(y*W+x)*4;return [o2[k],o2[k+1],o2[k+2],o2[k+3]];},
+  canvas(){const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').putImageData(new ImageData(o2,W,H),0,0);return c;}};
+}
 function Sprite(W,H){
  const layers=[];
  const fill=(m,pts)=>{let y0=1e9,y1=-1e9;for(const p of pts){y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1]);}
@@ -26,7 +43,7 @@ function Sprite(W,H){
    xs.sort((p,q)=>p-q);for(let i=0;i+1<xs.length;i+=2)for(let x=Math.round(xs[i]);x<Math.round(xs[i+1]);x++)if(x>=0&&x<W)m[y*W+x]=1;}};
  return {W,H,layer(o){const L={o,m:new Uint8Array(W*H)};layers.push(L);return {poly:(p,smooth=true)=>fill(L.m,smooth?cr(p,true,5):p),
    ell:(cx,cy,rx,ry)=>{const p=[];for(let i=0;i<24;i++){const a=i/24*Math.PI*2;p.push([cx+Math.cos(a)*rx,cy+Math.sin(a)*ry]);}fill(L.m,p);},mask:L.m};},
- render(){
+ render(opt){
   const col=new Float32Array(W*H*3),A=new Uint8Array(W*H),own=new Int16Array(W*H).fill(-1);
   const Lv=STIJL.licht,ln=Math.hypot(...Lv);const LX=Lv[0]/ln,LY=Lv[1]/ln,LZ=Lv[2]/ln;
   layers.forEach((Ly,li)=>{const o=Ly.o,m=Ly.m,d=new Float32Array(W*H);
@@ -62,14 +79,7 @@ function Sprite(W,H){
   for(let i=0;i<W*H;i++){out[i*4]=col[i*3];out[i*4+1]=col[i*3+1];out[i*4+2]=col[i*3+2];out[i*4+3]=A[i];}
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(own[i]<0)continue;const li=own[i];const o=layers[li].o;if(!o.sep)continue;
    const nb=[[0,1],[1,0],[-1,0],[0,-1]];for(const [dx,dy] of nb){const j=(y+dy)*W+(x+dx);if(x+dx<0||y+dy<0||x+dx>=W||y+dy>=H)continue;if(own[j]>=0&&own[j]<li&&!layers[li].m[j]){for(let c=0;c<3;c++)out[i*4+c]*=STIJL.scheiding;break;}}}
-  // sel-out outline
-  const o2=new Uint8ClampedArray(out);
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(A[i])continue;let s=[0,0,0],n=0,up=0;
-   for(const [dx,dy] of [[0,1],[1,0],[-1,0],[0,-1]]){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=W||yy>=H)continue;const j=yy*W+xx;if(A[j]>200){s[0]+=out[j*4];s[1]+=out[j*4+1];s[2]+=out[j*4+2];n++;if(dy===1)up=1;}}
-   if(n){const f=up?STIJL.randOnder:STIJL.randElders;o2[i*4]=s[0]/n*f;o2[i*4+1]=s[1]/n*f;o2[i*4+2]=s[2]/n*f+6;o2[i*4+3]=255;}}
-  return {px:o2,W,H,put(x,y,c,a){x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=W||y>=H)return;const k=(y*W+x)*4,cc=typeof c==='string'?hx(c):c;const al=a===undefined?1:a;for(let j=0;j<3;j++)o2[k+j]=o2[k+j]*(1-al)+cc[j]*al;o2[k+3]=255;},
-   get(x,y){x=Math.round(x);y=Math.round(y);const k=(y*W+x)*4;return [o2[k],o2[k+1],o2[k+2],o2[k+3]];},
-   canvas(){const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').putImageData(new ImageData(o2,W,H),0,0);return c;}};
+  return img(opt&&opt.rand===false?out:rand(out,W,H),W,H);
  }};
 }
 function eye(img,cx,cy,r,iris,pup){ // r in px
@@ -82,5 +92,5 @@ function eye(img,cx,cy,r,iris,pup){ // r in px
 }
 function line(img,pts,c,a){for(let i=0;i<pts.length-1;i++){const p=pts[i],q=pts[i+1],n=Math.max(1,Math.ceil(Math.hypot(q[0]-p[0],q[1]-p[1])));for(let s=0;s<n;s++){const t=s/n;img.put(p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t,c,a);}}}
 function darken(img,x,y,f){const g=img.get(x,y);if(!g[3])return;img.put(x,y,[g[0]*f,g[1]*f,g[2]*f]);}
-window.Pixelkit={STIJL,BAY,hx,cl,h2,ramp,cr,Sprite,eye,line,darken};
+window.Pixelkit={STIJL,rand,licht,img,BAY,hx,cl,h2,ramp,cr,Sprite,eye,line,darken};
 })();
