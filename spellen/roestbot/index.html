@@ -243,7 +243,7 @@ function moveBody(b,w,h){b.hitWall=false;b.onGround=false;
 const EDIM={z:[10,15],w:[10,15],s:[10,15],k:[12,6],v:[12,9]};
 const EHP={z:2,w:3,s:3,k:1,v:2};
 function newPlayer(x,y){return{x:x-5,y,vx:0,vy:0,face:1,duck:false,onGround:false,coyote:0,jumpBuf:0,cool:0,inv:90,hp:5,knock:0,anim:0,dead:false,deadT:0,hidden:false,lastVy:0,wpn:'B',ammo:0,drop:0,downT:0,fuel:300,jet:false,jetting:false};}
-function mkEnemy(o){return{t:o.t,x:o.x,y:o.y,vx:0,vy:0,hp:EHP[o.t],face:-1,flash:0,anim:Math.random()*10,cool:50+Math.random()*60,wind:0,n:0,alive:true,summoned:false,turnT:0,dive:0,tt:Math.random()*100};}
+function mkEnemy(o){return{t:o.t,x:o.x,y:o.y,vx:0,vy:0,hp:EHP[o.t],face:-1,flash:0,anim:Math.random()*10,cool:50+Math.random()*60,wind:0,n:0,alive:true,summoned:false,turnT:0,turnCool:0,dive:0,tt:Math.random()*100};}
 function mkBoss(){const c=L.arena.c+15,th=THEMES[levelIdx];return{x:c*T,y:(ROWS-2)*T,vx:0,vy:0,hp:th.bossHp,max:th.bossHp,face:-1,st:'walk',t:80,flash:0,step:0,anim:0,alive:true,active:false,deathT:0,atk:''};}
 function setGate(on){const c=L.arena.c-1;for(let r=0;r<ROWS-2;r++)L.grid[c*ROWS+r]=on?3:0;}
 
@@ -356,7 +356,7 @@ function updateEnemies(){
    e.anim+=Math.abs(e.vx)*(e.t==='k'?0.12:0.09);
    if(e.t==='k'&&Math.abs(dx)<170&&Math.abs(dy)<40)tip('crawl','BUK EN SCHIET!',b[0]+6,b[1]-12);
   }else if(e.t==='s'){
-   e.vx=0;const behind=(dx>0?1:-1)!==e.face&&Math.abs(dx)>4;e.turnT=behind?e.turnT+1:0;if(e.turnT>=30){e.face=-e.face;e.turnT=0;}
+   e.vx=0;if(e.turnCool>0)e.turnCool--;const behind=(dx>0?1:-1)!==e.face&&Math.abs(dx)>4&&Math.abs(dx)<220&&Math.abs(dy)<60&&e.turnCool<=0;e.turnT=behind?e.turnT+1:0;if(e.turnT>=90){e.face=-e.face;e.turnT=0;e.turnCool=120;}
    if(Math.abs(dx)<220&&Math.abs(dy)<60&&alert)e.vx=edgeWalk(e,10,0.32);
    e.anim+=Math.abs(e.vx)*0.09;
   }else if(e.t==='w'){
@@ -538,6 +538,7 @@ function drawWorld(showPlayer){const th=L.th;let sx=0,sy=0;if(shake>0){const m=M
   if(e.t==='k'){const s=CRAWL[Math.floor(e.anim)%2];ctx.drawImage(e.flash?(e.face>0?s.WR:s.WL):(e.face>0?s.R:s.L),Math.round(e.x-2),Math.round(e.y-8));continue;}
   const set=e.t==='z'?ZOMB:e.t==='s'?SHIELDZ:THROW;const fr=set[Math.floor(e.anim)%2];
   const img=e.flash>0?(e.face>0?fr.WR:fr.WL):(e.face>0?fr.R:fr.L);ctx.drawImage(img,Math.round(e.x-(e.face>0?2:4)),Math.round(e.y-16));
+  if(e.t==='s'&&e.turnT>0&&(e.turnT>60||(frame>>3)%2))txtS('?',e.x+5,e.y-26,'#ffd24a',1,'c');
   if(e.t==='s'){const fx=e.face>0?e.x+10:e.x-4;R(fx,e.y-16,4,15,'#2a3a4a');R(fx+1,e.y-15,2,13,'#9ab8d0');R(fx+1,e.y-15,1,5,'#e8f4ff');}
   if(e.t==='w'&&e.wind>0){const lob=e.n%2===1;if(lob)drawRock({x:e.x+5,y:e.y-20});else drawRock({x:e.x+5-e.face*6,y:e.y-11});warn(e.x+5,e.y-28);}}
  const B=boss;if(B.alive||B.deathT<80){if(B.alive||(B.deathT>>2)%2){const fr=BOSSS[levelIdx][Math.floor(B.anim)%2];const img=(B.flash>0||!B.alive)?(B.face>0?fr.WR:fr.WL):(B.face>0?fr.R:fr.L);
