@@ -574,7 +574,7 @@ const snow=[];for(let i=0;i<110;i++)snow.push({x:Math.random()*W,y:Math.random()
 const len=e=>SPEC[e.sp].len[e.st];
 const airMax=e=>(SPEC[e.sp].airS||60)*[0.45,0.7,1][e.st];
 function mkEnt(sp,st,x,y,ai){const e={sp,st,x,y,vx:0,vy:0,dir:Math.random()<0.5?1:-1,t:Math.random()*10,ai:ai||SPEC[sp].ai,hp:100,cd:0,burst:0,grow:0,alive:true};e.air=airMax(e);return e;}
-function say(s,col){msgs.push({s,col:col||'#ffe58a',t:2.6});}  // pixelkit:ui
+function say(s,col){const o=msgs.find(m=>m.s===s);if(o){o.t=4.5;return;}msgs.push({s,col:col||'#ffe58a',t:4.5});if(msgs.length>5)msgs.shift();}  // pixelkit:ui
 function prefY(sp,x){const d=SPEC[sp].depth,b=bed(x);if(d==='air')return -3-Math.random()*4;if(d==='bed')return b-0.3-Math.random()*1.2;if(d==='nearbed')return Math.max(0.3,b-0.8-Math.random()*Math.min(3,b*0.5));return Math.max(0.3,Math.min(b-Math.min(1.5,b*0.4),d[0]+Math.random()*(d[1]-d[0])));}
 
 function newGame(sp){worldReset();INK=[];SNAP=null;dayT=40;cardQ=[];cardOn=null;bookOn=false;if(!DECO.length)genDeco();EGGS=[];ents=[];food=[];schools=[];score=0;gen=1;msgs=[];deathInfo=null;
@@ -1177,6 +1177,13 @@ function drawLateral(){const p=player;if(!p||state!=='play'||SPEC[p.sp].sense!==
  for(const e of ents){if(!canEat(e,p)||e.ai==='ptero')continue;const d=Math.hypot(e.x-p.x,e.y-p.y);if(d>len(e)*3+2)continue;const x=W/2+(e.x-camX)*ppm,y=H/2+(e.y-camY)*ppm;if(x>0&&x<W&&y>0&&y<H)continue;
   const px=W/2+(p.x-camX)*ppm,py=H/2+(p.y-camY)*ppm,an=Math.atan2(y-py,x-px),ca=Math.cos(an),sa=Math.sin(an);let t=1e9;if(ca>0)t=Math.min(t,(W-18-px)/ca);if(ca<0)t=Math.min(t,(18-px)/ca);if(sa>0)t=Math.min(t,(H-18-py)/sa);if(sa<0)t=Math.min(t,(18-py)/sa);
   const ax=px+ca*t,ay=py+sa*t;if((T*4|0)%2)continue;ctx.save();ctx.translate(ax,ay);ctx.rotate(an);ctx.fillStyle='#ff6a5a';ctx.beginPath();ctx.moveTo(10,0);ctx.lineTo(-6,-8);ctx.lineTo(-2,0);ctx.lineTo(-6,8);ctx.fill();ctx.restore();}}
+/* meldingen in een kader rechts, onder punten en diepte; oudste boven, nieuwste onder */
+function wrapTxt(s,n){const w=String(s).split(' '),r=[];let l='';for(const x of w){if(l&&(l+' '+x).length>n){r.push(l);l=x;}else l=l?l+' '+x:x;}if(l)r.push(l);return r;}
+function drawMsgs(){if(!msgs.length)return;const BW=176,x0=W-12-BW,n=Math.floor((BW-12)/8),rows=[];  // pixelkit:ui
+ for(const m of msgs){const a=Math.min(1,m.t);wrapTxt(m.s,n).forEach((l,k)=>rows.push({l,col:m.col,a,gap:k===0&&rows.length>0}));}
+ let h=8;for(const r of rows)h+=12+(r.gap?4:0);const y0=66,A=Math.max(...msgs.map(m=>Math.min(1,m.t)));
+ ctx.globalAlpha=A;ctx.fillStyle='#04101acc';ctx.fillRect(x0,y0,BW,h);ctx.fillStyle='#5a8aa0';ctx.fillRect(x0,y0,2,h);
+ let y=y0+5;for(const r of rows){if(r.gap)y+=4;ctx.globalAlpha=r.a;txt(r.l,x0+8,y,r.col,2);y+=12;}ctx.globalAlpha=1;}
 function bar(x,y,w,v,col,lab,blink){ctx.fillStyle='#04101acc';ctx.fillRect(x-2,y-2,w+4,12);ctx.fillStyle='#1a2c38';ctx.fillRect(x,y,w,8);if(!(blink&&(T*4|0)%2)){ctx.fillStyle=col;ctx.fillRect(x,y,Math.round(w*cl(v,0,1)),8);ctx.fillStyle='#ffffff30';ctx.fillRect(x,y,Math.round(w*cl(v,0,1)),2);}txt(lab,x+w+8,y,'#cfe4ec',2);}  // pixelkit:ui
 function drawHUD(){if(!player)return;const p=player,S=SPEC[p.sp];  // pixelkit:ui
  txt(S.naam,12,10,'#e8f4f8',2);txt(STN[p.st]+(gen>1?'  - generatie '+gen:''),12,24,'#9fc4d4',2);
@@ -1190,7 +1197,7 @@ function drawHUD(){if(!player)return;const p=player,S=SPEC[p.sp];  // pixelkit:u
  txt('punten '+Math.floor(score),W-12,10,'#ffe58a',2,'right');txt('diepte '+Math.max(0,p.y).toFixed(0)+' m',W-12,24,'#cfe4ec',2,'right');
  const kids=ents.filter(e=>e.alive&&e.kid&&e.sp===p.sp).length,eg=EGGS.filter(q=>q.sp===p.sp).length;if(kids||eg)txt((kids?'jongen '+kids:'')+(kids&&eg?'  ':'')+(eg?'eieren '+eg:''),W-12,38,'#9fe8ff',2,'right');
  if(!isTouch)txt('zoom '+['klein','middel','groot'][zoomLv]+(zoomOverride>=0?' (z)':''),W-12,H-16,'#6f93a3',2,'right');
- msgs.forEach((m,i)=>{const a=Math.min(1,m.t);ctx.globalAlpha=a;txt(m.s,W/2,90+i*22,m.col,4,'center');ctx.globalAlpha=1;});
+ drawMsgs();
  if(S.air&&p.air<Math.max(10,airMax(p)*0.12)&&p.air>0)txt('naar boven!',W/2,H-40,(T*3|0)%2?'#8ad8ff':'#ffffff',3,'center');}
 function panel(lines,y0){const h=lines.length*22+28,w=460,x=(W-w)/2;ctx.fillStyle='#04101ae6';ctx.fillRect(x,y0,w,h);ctx.strokeStyle='#5a8aa0';ctx.lineWidth=2;ctx.strokeRect(x+1,y0+1,w-2,h-2);  // pixelkit:ui
  lines.forEach((l,i)=>txt(l[0],W/2,y0+16+i*22,l[1]||'#e8f4f8',l[2]||2,'center'));}
