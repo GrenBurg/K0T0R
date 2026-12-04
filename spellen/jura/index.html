@@ -559,6 +559,9 @@ const CATS=[['vissen',['lepto','dap','pachy']],['haaien',['hybodus','acrodus','p
 const ORDER=CATS.flatMap(c=>c[1]);let cat=0;
 const SENSE={zijlijn:'zijlijn',elek:'elektrozin',nacht:'nachtzicht',adem:'adem halen',zon:'zonnen op de oever'};
 const POP={lepid:4,sauro:4,coro:4,ammo:14,kreeft:10,croc:2,squal:2,dory:2,belem:10,dap:5,pachy:3,hybodus:2,acrodus:2,protospinax:2,plesio:2,steno:3,temno:1};
+/* stofwisseling: hoeveel minuten een volle voedselbalk meegaat. koud bloed = zuinig, warm bloed = snel honger */
+const META={ammo:9,coro:9,kreeft:6,croc:6,hybodus:4.5,acrodus:4.5,protospinax:4.5,squal:4.5,dap:4.5,lepid:4.5,lepto:3,pachy:3,sauro:3,belem:3,plesio:2.5,steno:2.5,temno:2.5,dory:2.5};
+const hungerRate=sp=>100/((META[sp]||3)*60);
 const FOODV={p:[1,3.5],g:[3,9],b:[4,10],z:[5,12]},GN=[20,35],RN=30;
 const STJ=[1,0.5,0],STN=['jong','tiener','volwassen'];
 const VIEWS=[1.5,8,35],MAXB=640;
@@ -912,7 +915,7 @@ function animStep(e,dt){const S=SPEC[e.sp],L=len(e),v=Math.hypot(e.vx,e.vy);let 
 function updPlayer(p,dt){const S=SPEC[p.sp],L=len(p),base=S.spd[p.st];let ax=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0),ay=(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0);const al=Math.hypot(ax,ay)||1;ax/=al;ay/=al;
  if(joy.id!==null&&joy.m>0.12){ax=joy.vx;ay=joy.vy;}
  p.cd=Math.max(0,p.cd-dt);p.burst=Math.max(0,p.burst-dt);
- if(pressed.Space&&p.cd<=0){p.burst=S.bd;p.cd=S.bcd;p.energy-=1.5;SFX.dash();if(!ax&&!ay)ax=p.dir;}
+ if(pressed.Space&&p.cd<=0){p.burst=S.bd;p.cd=S.bcd;p.energy-=1.5*hungerRate(p.sp)/1.1;SFX.dash();if(!ax&&!ay)ax=p.dir;if(p.sp==='ammo'||p.sp==='coro')jetToPrey(p);}
  if(pressed.KeyX)useAbility(p);abilityTick(p,dt);
  if(p.lockT>0){p.lockT-=dt;const q=p.lockTgt;if(q&&q.alive){const dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy)||1;p.dir=dx>0?1:-1;ax=dx/d;ay=dy/d;}}
  if((p.buried||p.lurk)&&pressed.Space){const tg=markTargets(p)[0];if(tg){p.lockTgt=tg;p.lockT=0.45;const dx=tg.x-p.x,dy=tg.y-p.y,d=Math.hypot(dx,dy)||1;ax=dx/d;ay=dy/d;p.dir=dx>0?1:-1;p.turn=p.dir;}for(let i=0;i<12;i++)FX.push({k:'s',x:p.x+(Math.random()-0.5)*L,y:bed(p.x)-0.02,vx:(Math.random()-0.5)*0.6,vy:-0.3-Math.random()*0.5,t:0.6+Math.random()*0.5});}
@@ -929,12 +932,12 @@ function updPlayer(p,dt){const S=SPEC[p.sp],L=len(p),base=S.spd[p.st];let ax=(ke
  const dmul=1-0.3*Math.max(0,(p.dirt-50)/50);if(p.dirt>=100){p.hp-=dt*1.5;p.dieWhy='Ziek van de parasieten';}
  p.hidden=inCover(p);p.nurT=Math.max(0,(p.nurT||0)-dt);if(pressed.KeyE)tryLay(p);careTick(p,dt);
  const sick=(p.rostra||0)>=5;const spd=base*(p.burst>0?S.spr:1)*(sick?0.7:1)*dmul*(p.land?0.35:1)*(p.abT>0&&p.sp==='pachy'?1.8:1);if(p.land)ay=0;if(p.abT>0&&p.sp==='pachy')p.energy-=dt*1.5;let tx=ax*spd,ty=ay*spd;if(p.burst>0&&!ax&&!ay)tx=p.dir*spd;
- const ak=(p.burst>0?8:3.2)/(1+L*0.12);if(!p.jumping&&!p.lurk&&!(p.buried&&p.sp==='protospinax')&&!(p.abT>0&&(p.sp==='ammo'||p.sp==='coro'))){p.vx+=(tx-p.vx)*Math.min(1,dt*ak);p.vy+=(ty-p.vy)*Math.min(1,dt*ak);}else if(p.buried&&!p.lurk){p.vx*=0.8;p.vy*=0.8;}faceV(p,0.03);
- p.energy-=dt*(0.6+0.25*p.st);if(p.rostra>0){p.rostra=Math.max(0,p.rostra-dt/20);}if(sick){p.hp-=dt*3;p.dieWhy='Maag verstopt door belemnietpunten';if(!p.sickMsg){p.sickMsg=1;say('buikpijn!','#ff9a8a');}}else p.sickMsg=0;if(p.energy<=0){p.energy=0;p.hp-=dt*9;p.dieWhy='Verhongerd';}else if(p.energy>45)p.hp=Math.min(100,p.hp+dt*(p.dirt>50?2:4));
+ const ak=(p.burst>0?8:3.2)/(1+L*0.12);if(p.jetT>0){p.jetT-=dt;const q=p.lockTgt;if(q&&q.alive){const dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy)||1;p.vx=dx/d*p.jetSpd;p.vy=dy/d*p.jetSpd;p.dir=dx>0?1:-1;}else p.jetT=0;}else if(!p.jumping&&!p.lurk&&!(p.buried&&p.sp==='protospinax')&&!(p.abT>0&&(p.sp==='ammo'||p.sp==='coro'))){p.vx+=(tx-p.vx)*Math.min(1,dt*ak);p.vy+=(ty-p.vy)*Math.min(1,dt*ak);}else if(p.buried&&!p.lurk){p.vx*=0.8;p.vy*=0.8;}faceV(p,0.03);
+ p.energy-=dt*hungerRate(p.sp);if(p.rostra>0){p.rostra=Math.max(0,p.rostra-dt/20);}if(sick){p.hp-=dt*3;p.dieWhy='Maag verstopt door belemnietpunten';if(!p.sickMsg){p.sickMsg=1;say('buikpijn!','#ff9a8a');}}else p.sickMsg=0;if(p.energy<=0){p.energy=0;p.hp-=dt*9;p.dieWhy='Verhongerd';}else if(p.energy>45)p.hp=Math.min(100,p.hp+dt*(p.dirt>50?2:4));
  if(S.air){const AM=airMax(p),fill=AM/4;if(p.y<L*0.3+0.05){if(p.air<AM-1&&p.air+dt*fill>=AM-1)tone(520,0.12,'sine',0.08,200);p.air=Math.min(AM,p.air+dt*fill);}else{const sp=Math.hypot(p.vx,p.vy);p.air-=dt*(p.burst>0?3:p.lurkB?0.3:sp<base*0.2?0.5:1);}
   const low=Math.max(10,AM*0.12);if(p.air<=0){p.air=0;p.hp-=dt*10;p.dieWhy='Geen lucht meer';}if(p.air<low&&p.air>0&&Math.floor(p.air*2)!==Math.floor((p.air+dt)*2))tone(330,0.06,'square',0.05);}
  if(p.hp<=0){killEnt(p,null);return;}
- const [mx,my]=mouth(p),r=L*0.32+(p.burst>0?L*0.15:0);
+ const [mx,my]=mouth(p),r=L*(p.sp==='ammo'||p.sp==='coro'?0.9:0.32)+(p.burst>0?L*0.15:0);  // ammonieten grijpen met hun armen
  p.eatCd=Math.max(0,(p.eatCd||0)-dt);if(p.eatCd<=0&&!(p.abT>0&&p.sp==='ammo'))for(const f of food){if(!f.alive||!S.food.includes(f.kind))continue;if(Math.hypot(f.x-mx,f.y-my)<r+f.s){f.alive=false;p.eatCd=f.kind==='p'?0.05:0.15*Math.sqrt(L/0.15);const kf=Math.min(1,Math.sqrt(0.2/L));feed(p,FOODV[f.kind][0]*kf,FOODV[f.kind][1]*kf,f.kind);SFX.eat();break;}}
  p.biteCd=Math.max(0,(p.biteCd||0)-dt);if(p.biteCd<=0&&(S.food.includes('s')||S.food.includes('a'))){for(const d of decoNear(mx,1.5)){if(d.hp<1)continue;
   if(d.t==='sponge'&&S.food.includes('s')&&Math.abs(d.x-mx)<d.s*0.35+r&&my>d.y-d.s*(0.4+0.6*d.hp/d.max)-r){d.hp-=1;p.biteCd=0.7;feed(p,4,10,'s');SFX.eat();break;}
@@ -946,6 +949,12 @@ function feed(p,g,en,kind){p.meals=p.meals||[];if(kind&&kind!=='p'){if(p.meals.l
  else{const rn=SPEC[p.sp].rn;p.repro=Math.min(rn,p.repro+g);if(p.repro>=rn&&!(p.nurT>0)){p.nurT=8;const w=layWhere(p);if(w)say(w,'#f4c0b0');else say((isTouch?'tik op de knop ':'druk op e ')+(SPEC[p.sp].live?'om te bevallen':'om eitjes te leggen'),'#9fe8ff');}}}
 let EGGS=[];
 const HOME={plesio:[0,EST],steno:[0,EST],temno:[240,390]};
+/* ammoniet: bij een hap schiet hij met een waterstoot naar de dichtstbijzijnde prooi */
+function jetToPrey(p){const S=SPEC[p.sp],L=len(p),R=L*6+0.15;let best=null,bd=R;
+ for(const f of food){if(!f.alive||!S.food.includes(f.kind))continue;const d=Math.hypot(f.x-p.x,f.y-p.y);if(d<bd){bd=d;best=f;}}
+ for(const e of ents){if(e===p||!canEat(p,e))continue;const d=Math.hypot(e.x-p.x,e.y-p.y);if(d<bd){bd=d;best=e;}}
+ if(!best)return;p.lockTgt=best;p.lockT=0;p.jetT=0.3;p.jetSpd=Math.min(3,Math.max(S.spd[p.st]*S.spr,bd/0.2));  // snel genoeg om er in ~0,2 s te zijn
+ const dx=best.x-p.x,dy=best.y-p.y,d=Math.hypot(dx,dy)||1;for(let i=0;i<6;i++)FX.push({k:'b',x:p.x-dx/d*L*0.5+(Math.random()-0.5)*L*0.3,y:p.y-dy/d*L*0.5+(Math.random()-0.5)*L*0.3,vx:-dx/d*(0.2+Math.random()*0.3),vy:-dy/d*(0.2+Math.random()*0.3),t:0.5+Math.random()*0.4});}
 function layReady(){const p=player;return !!(p&&p.alive&&p.st===2&&p.repro>=SPEC[p.sp].rn);}
 function careKids(p){return ents.filter(e=>e.alive&&e.care&&e.sp===p.sp);}
 /* waar mag je leggen of bevallen? geeft een melding terug als het hier niet kan */
@@ -1052,10 +1061,10 @@ function updFood(dt){const vh=viewW*H/W,bx=viewW*0.85,by=vh*0.85;
  for(const k of ['p','g','b','z']){let tries=0;while(cnt[k]<tgt[k]&&tries++<30){const x=camX+(Math.random()*2-1)*bx,b=bed(x);let y;
   if(k==='b'||k==='z'){if(Math.abs(b-camY)>by||b<0.2)continue;if(x>285&&Math.random()<0.75)continue;y=k==='b'?b-0.012:b+0.015;}else{y=camY+(Math.random()*2-1)*by;if(y<0.1||y>b-0.05)continue;}
   const inView=Math.abs(x-camX)<viewW/2&&Math.abs(y-camY)<vh/2;if(inView&&cnt[k]>tgt[k]*0.3)continue;
-  if(k==='p'){const dens=Math.min(1,Math.exp(-y/18)*(0.35+0.65*vn2(x*0.25,y*0.4))*(1+1.2*estF(x)));if(Math.random()>dens)continue;}
+  if(k==='p'){const nt=1-LIGHT,zc=18+40*nt,wolk=0.25+1.5*ss(0.42,0.72,vn2((x-T*0.05)*0.12,y*0.2)),dens=Math.min(1,(0.2+0.8*Math.exp(-y/zc))*wolk*(1+1.2*estF(x)));if(Math.random()>dens)continue;}  // planktonwolken drijven mee; 's nachts komt plankton omhoog; diep: zeesneeuw
   if(k==='g'&&Math.random()>0.25+0.6*ss(10,50,y))continue;
   food.push({x,y,kind:k,s:k==='p'?0.003:k==='g'?0.01:0.02,alive:true,ph:Math.random()*9,vx:0,vy:0,v:Math.random()});cnt[k]++;}}
- for(const f of food){f.ph+=dt;if(f.kind==='p'){f.x+=Math.sin(f.ph*1.3)*0.04*dt;f.y+=Math.cos(f.ph*1.7)*0.03*dt;}
+ for(const f of food){f.ph+=dt;if(f.kind==='p'){f.x+=(0.05+Math.sin(f.ph*1.3)*0.04)*dt;f.y+=Math.cos(f.ph*1.7)*0.03*dt;}
   else if(f.kind==='b'&&f.v>=0.75){f.dir=f.dir||(f.v>0.87?1:-1);const d=Math.hypot(player.x-f.x,player.y-f.y),fl=d<len(player)*2+0.15;if(fl)f.dir=f.x>player.x?1:-1;else if(Math.random()<dt*0.15)f.dir=-f.dir;f.x+=f.dir*(fl?0.12:0.03)*dt;f.y=bed(f.x)-0.012;}  // degenkrab kruipt, vlucht
   else if(f.kind==='g'){const d=Math.hypot(player.x-f.x,player.y-f.y);if(d<len(player)*1.8&&Math.random()<dt*3){const k=0.25/(d||1);f.vx=(f.x-player.x)*k*4;f.vy=(f.y-player.y)*k*4;}f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=Math.pow(0.05,dt);f.vy*=Math.pow(0.05,dt);if(f.y>bed(f.x)-0.02)f.y=bed(f.x)-0.02;}}}
 
