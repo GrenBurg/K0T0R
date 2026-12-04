@@ -626,6 +626,7 @@ function genDeco(){DECO=[];DRIFT=[];let seed=7;const R=()=>{seed=(seed*16807)%21
  for(let x=0.5;x<14;x+=0.3+R()*0.6){const b=bed(x);if(b<0.25)DECO.push({t:'plant',x,y:b,s:0.5+R()*1.4,v:R(),k:R()<0.55?0:1});}
  for(let x=152;x<382;x+=22+R()*14){const b=bed(x);DECO.push({t:'rock',x,y:b,s:0.9+R()*0.6,v:R()});DECO.push({t:'sponge',x:x+0.55,y:bed(x+0.55),s:0.3,v:R(),hp:5,max:5});DECO.push({t:'station',x:x+0.25,y:b-0.3,s:0.6,v:R()});}
  for(let i=0;i<8;i++){const x=260+R()*250,L=3+R()*4,st=[];const n=2+Math.floor(R()*5);for(let k=0;k<n;k++)st.push({dx:(R()-0.5)*L*0.85,l:1.2+R()*3.2,v:R()});DRIFT.push({x,L,st,v:R(),ph:R()*6});}
+ for(let x=150;x<505;){x+=18+R()*30;const L=2.5+R()*4.5;DECO.push({t:'sunk',x,y:bed(x),L,v:R()});}  // gezonken stammen
  genWorldDeco(R);DECO.sort((a,b)=>a.x-b.x);algRecalc();}
 function algRecalc(){ALGH.fill(1e9);for(const d of DECO)if(d.t==='alga'||d.t==='chara'){const i=Math.floor(d.x);ALGH[i]=Math.min(ALGH[i],d.y-d.s*(0.4+0.6*d.hp/d.max));}}
 function inCover(e){if(e.fgHide||inAlgae(e)||inCave(e))return true;for(const d of DRIFT){if(Math.abs(e.x-d.x)>d.L)continue;for(const s of d.st)if(Math.abs(e.x-(d.x+s.dx))<0.6+len(e)*0.3&&e.y<s.l+0.4)return true;}return false;}
@@ -644,6 +645,9 @@ function bakeSponge(px,v,f){return bakeX('S',v.toFixed(2)+'_'+f,0,px,()=>{const 
 function drawDeco(sx,sy,ppm,ppmT){const x0=camX-viewW*0.6-3,x1=camX+viewW*0.6+3,vh=viewW*H/W;
  const scl=ppm/ppmT;
  for(const d of DECO){if(d.x<x0)continue;if(d.x>x1)break;const X=sx(d.x),Y=sy(d.y);if(Y<-20)continue;if(WDECO[d.t]){drawWDeco(d,X,Y,ppm,ppmT,scl);continue;}
+  if(d.t==='sunk'){const lp=Math.round(d.L*ppmT);if(lp<8)continue;const b=Math.min(lp,1600),thb=Math.max(3,Math.round(b*0.42/d.L)),k=scl*lp/b,tilt=cl((bed(d.x+d.L/2)-bed(d.x-d.L/2))/d.L,-0.35,0.35);
+   const c=bakeX('Z',d.v.toFixed(2),0,b,()=>{const o=logSprite(b,thb,d.v,{sunk:true,tilt});const cv=o.im.canvas();cv._o=o;return cv;});if(!c)continue;
+   const w=Math.round(c.width*k),h=Math.round(c.height*k);fgx.drawImage(c,Math.round(X-w/2),Math.round(Y-(c._o.cy+thb*0.25)*k),w,h);continue;}
   if(d.t==='rock'){const px=Math.round(d.s*ppmT);if(px<3)continue;const c=bakeRock(Math.min(px,520),d.v);if(!c)continue;const k=scl*px/Math.min(px,520);fgx.drawImage(c,Math.round(X-c.width*k/2),Math.round(Y-c.height*k+2*k),Math.round(c.width*k),Math.round(c.height*k));}
   else if(d.t==='sponge'){const px=Math.round(d.s*ppmT);if(px<3)continue;const f=Math.round(4*d.hp/d.max)/4;const c=bakeSponge(Math.min(px,400),d.v,Math.max(0.25,f));if(!c)continue;const k=scl*px/Math.min(px,400);fgx.drawImage(c,Math.round(X-c.width*k/2),Math.round(Y-c.height*k+2*k),Math.round(c.width*k),Math.round(c.height*k));}
   else if(d.t==='alga'){const hgt=d.s*(0.4+0.6*d.hp/d.max)*ppm,wd=Math.max(1,Math.round(0.022*ppm)),seg=Math.max(1,Math.round(wd*1.5));if(hgt<2)continue;
@@ -677,22 +681,27 @@ const RAMP_SCHORS=ramp(['#1a120a','#2e2014','#4a3420','#6e5034','#8a6844','#a888
  RAMP_NAT=ramp(['#10120c','#1e2016','#32301e','#4a4428','#62583a'],6),
  RAMP_HOUT=ramp(['#4a3420','#7a5a38','#a8865a','#c8a87a','#e0c89c'],6),
  RAMP_STEEL=ramp(['#3a2e3a','#54465a','#6a5a6a','#8a7a88'],4),
- RAMP_KROON=ramp(['#3e1626','#6a2a40','#9a4a62','#c86a7a','#e898a4'],6);
+ RAMP_KROON=ramp(['#3e1626','#6a2a40','#9a4a62','#c86a7a','#e898a4'],6),
+ RAMP_ZINK=ramp(['#12130e','#22241a','#353626','#4c4a34','#645e44','#7c7456'],7),
+ RAMP_OESTER=ramp(['#3a342a','#6a6252','#9a907a','#c8bea6','#e4dccc'],5);
 // stam: lengte px, dikte th (px), v = variatie. Licht en rand uit de kit; onderkant nat en donker.
-function logSprite(px,th,v){const tilt=(v-0.5)*0.08,pad=Math.ceil(th*0.9)+3,W=px+pad*2,H=Math.ceil(th*2.4+Math.abs(tilt)*px)+pad*2,cy=H/2,S=Sprite(W,H);
+function logSprite(px,th,v,o={}){const tilt=o.tilt??(v-0.5)*0.08,sunk=!!o.sunk,pad=Math.ceil(th*0.9)+3,W=px+pad*2,H=Math.ceil(th*2.4+Math.abs(tilt)*px)+pad*2,cy=H/2,S=Sprite(W,H);
  const root=v<0.5,n=Math.max(6,Math.round(px/Math.max(4,th*0.8))),top=[],bot=[];
  const yAt=x=>cy+(x-W/2)*tilt;
  for(let i=0;i<=n;i++){const t=i/n,x=pad+t*px,fl=root?Math.max(0,1-t*6)*0.45:Math.max(0,t*6-5)*0.45,r=th/2*(1+fl)*(0.92+0.1*h2(i,Math.round(v*97))),bump=(h2(i*3,Math.round(v*55))-0.5)*th*0.12;
-  top.push([x,yAt(x)-r+bump]);bot.push([x,yAt(x)+r+bump*0.5]);}
+  top.push([x,yAt(x)-r+bump]);bot.push([x,sunk?Math.min(yAt(x)+r+bump*0.5,yAt(x)+th*0.25):yAt(x)+r+bump*0.5]);}
  // gebroken eind: rafelige punten
- const ex=pad+px,brk=[];for(let k=1;k<5;k++){const f=k/5;brk.push([ex+(h2(k,Math.round(v*31))-0.3)*th*0.5,yAt(ex)-th/2+f*th]);}
+ const ex=pad+px,brk=[];for(let k=1;k<5;k++){const f=k/5;brk.push([ex+(h2(k,Math.round(v*31))-0.3)*th*0.5,yAt(ex)-th/2+f*(sunk?th*0.75:th)]);}
  const pts=[...top,...brk,...bot.reverse()];
- S.layer({ramps:[RAMP_SCHORS,RAMP_NAT],cuts:[0.58],wavy:0.3,R:th*0.5,spec:0.12,ipat:(x,y)=>(h2(Math.floor(x/Math.max(2,th*0.35)),y)>0.78?-1:0)+(h2(x,y*5)>0.96?1:0)}).poly(pts,false);
+ S.layer({ramps:sunk?[RAMP_ZINK]:[RAMP_SCHORS,RAMP_NAT],cuts:sunk?[]:[0.58],wavy:0.3,R:th*0.5,spec:0.12,ipat:(x,y)=>(h2(Math.floor(x/Math.max(2,th*0.35)),y)>0.78?-1:0)+(h2(x,y*5)>0.96?1:0)}).poly(pts,false);
  // takstompen
- const ns=1+Math.floor(v*3);for(let k=0;k<ns;k++){const bx=pad+px*(0.2+0.6*h2(k,Math.round(v*71))),up=h2(k,9)>0.4?-1:1,bl=th*(0.5+0.5*h2(k,13)),bw=th*0.18,by=yAt(bx)+up*th*0.4,lean=(h2(k,17)-0.5)*bl;
-  S.layer({ramps:[up<0?RAMP_SCHORS:RAMP_NAT],R:Math.max(1,bw*0.6),sep:1}).poly([[bx-bw,by],[bx+lean-bw*0.5,by+up*bl],[bx+lean+bw*0.5,by+up*bl],[bx+bw,by]],false);}
+ const ns=1+Math.floor(v*3);for(let k=0;k<ns;k++){const bx=pad+px*(0.2+0.6*h2(k,Math.round(v*71))),up=sunk||h2(k,9)>0.4?-1:1,bl=th*(0.5+0.5*h2(k,13)),bw=th*0.18,by=yAt(bx)+up*th*0.4,lean=(h2(k,17)-0.5)*bl;
+  S.layer({ramps:[sunk?RAMP_ZINK:up<0?RAMP_SCHORS:RAMP_NAT],R:Math.max(1,bw*0.6),sep:1}).poly([[bx-bw,by],[bx+lean-bw*0.5,by+up*bl],[bx+lean+bw*0.5,by+up*bl],[bx+bw,by]],false);}
  // breukvlak met jaarringen
  const cx=ex-th*0.05,cyy=yAt(ex);S.layer({ramps:[RAMP_HOUT],R:Math.max(1,th*0.2),sep:1,ipat:(x,y)=>Math.sin(Math.hypot((x-cx)*2.2,y-cyy)*2.2)>0.55?-1:0}).ell(cx,cyy,Math.max(1.5,th*0.18),th*0.48);
+ // gezonken: oesters op de bovenkant
+ if(sunk&&th>=6){const no=Math.round(px/th*1.6);for(let k=0;k<no;k++){const ox=pad+px*h2(k,Math.round(v*41)),r=th*(0.12+0.1*h2(k,7));if(r<1.2)continue;
+  S.layer({ramps:[RAMP_OESTER],R:Math.max(1,r*0.6),sep:1,ipat:(x,y)=>(y%2===0&&h2(x,y)>0.6?-1:0)}).ell(ox,yAt(ox)-th*0.42-r*0.2,r*1.2,r*0.75);}}
  return {im:S.render(),pad,cy,tilt,W,H};}
 // kroon van een zeelelie: armen hangen omlaag en waaieren uit; f = zwaaifase 0..3
 function crownSprite(px,f){const W=Math.ceil(px*1.5)+4,H=Math.ceil(px*1.15)+4,cx=W/2,S=Sprite(W,H),n=px<10?5:10,aw=Math.max(0.7,px*0.045);
@@ -709,7 +718,7 @@ function drawDrift(sx,sy,ppm){const ppmT=W/VIEWS[zoomLv],scl=ppm/ppmT;
   const tilt=L?L._o.tilt:0,th=0.35*ppm,sw=Math.max(1,Math.round(0.022*ppm));
   // stelen met kronen (achter de stam)
   for(const s of d.st){const x0=X+s.dx*ppm,y0=Y+s.dx*ppm*tilt+th*0.3,l=s.l*ppm;let px=x0,py=y0;
-   for(let yy=0;yy<l;yy+=sw){const t=yy/l,ox=Math.sin(d.ph*0.6+s.v*6+t*2)*t*0.2*ppm;px=Math.round(x0+ox);py=Math.round(y0+yy);fgx.fillStyle='rgb('+RAMP_STEEL[(Math.floor(yy/(sw*3))%2)?2:1].join(',')+')';fgx.fillRect(px,py,sw,sw);}
+   for(let yy=0;yy<l;yy+=sw){const t=yy/l,ox=Math.sin(d.ph*0.6+s.v*6+t*2)*t*0.2*ppm-(d.spd||0)*t*t*0.9*ppm;px=Math.round(x0+ox);py=Math.round(y0+yy);fgx.fillStyle='rgb('+RAMP_STEEL[(Math.floor(yy/(sw*3))%2)?2:1].join(',')+')';fgx.fillRect(px,py,sw,sw);}
    const cp=Math.max(4,Math.round(0.28*ppmT)),cb=Math.min(cp,160),f=Math.floor((d.ph*0.8+s.v*4)%4+4)%4;
    const C=bakeX('C',f,0,cb,()=>crownSprite(cb,f).canvas());if(C){const kk=scl*cp/cb,w=Math.round(C.width*kk),h=Math.round(C.height*kk);fgx.drawImage(C,Math.round(px+sw/2-w/2),Math.round(py),w,h);}}
   if(L){const w=Math.round(L.width*k),h=Math.round(L.height*k);fgx.drawImage(L,Math.round(X-w/2),Math.round(Y-h/2),w,h);}}}
@@ -989,7 +998,7 @@ function updAI(dt){updSchools(dt);
  for(const p of FX){p.t-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.k==='d')p.vy+=9.8*dt;else if(p.k==='s'){p.vy*=0.96;p.vx*=0.96;}else{p.vy-=0.4*dt;if(p.y<0)p.t=0;}}
  for(let i=EGGS.length-1;i>=0;i--){const q=EGGS[i];q.t-=dt;if(q.t<=0){EGGS.splice(i,1);const e=mkEnt(q.sp,0,q.x,q.y-0.08);e.kid=true;e.dir=Math.random()<0.5?1:-1;e.hd=e.dir>0?-0.3:Math.PI+0.3;ents.push(e);if(player&&player.alive&&q.sp===player.sp&&Math.abs(q.x-player.x)<60){say('een jong is uitgekomen!','#9fe8ff');[1046,1318].forEach((f,i)=>tone(f,0.1,'triangle',0.07,0,i*0.08));}}}
  inkTick(dt);
- for(const d of DRIFT){d.x+=dt*0.06;d.ph+=dt;if(d.x>WORLD.w-4)d.x=260;}
+ for(const d of DRIFT){d.spd=(0.12+0.1*d.v+curAt(d.x,0.5)*0.6);d.x+=dt*d.spd;d.ph+=dt;if(d.x>WORLD.w-4&&Math.abs(d.x-camX)>viewW)d.x=260;}  // elke stam eigen tempo, sneller in de stroming
  for(const d of DECO){if((d.t==='sponge'||d.t==='alga'||d.t==='chara')&&d.hp<d.max){d.hp=Math.min(d.max,d.hp+dt/25);if((d.t==='alga'||d.t==='chara')&&Math.random()<dt)algRecalc();}}
  if(player&&player.alive&&player.sp==='ammo'&&state==='play'){let n=ents.filter(e=>e.leader===player).length;for(const e of ents){if(n>=5)break;if(e.sp!=='ammo'||e===player||e.leader||e.kid)continue;if(Math.hypot(e.x-player.x,e.y-player.y)<1.2){e.leader=player;n++;if(n===1)say('een groepje sluit bij je aan!','#9fe8ff');}}}
  if(player&&player.alive&&player.sp==='lepto'&&state==='play'){const p=player;if(!p.school){let best=null,bd=Math.max(1.5,len(p)*14);for(const e of ents){if(e.ai!=='school'||e.kid||!e.school||e.school.kids)continue;const d=Math.hypot(e.x-p.x,e.y-p.y);if(d<bd){bd=d;best=e.school;}}if(best&&!best.follow){let cx=0,cy=0,n=0;for(const e of ents)if(e!==p&&e.school===best){cx+=e.x;cy+=e.y;n++;}if(n&&Math.hypot(cx/n-p.x,cy/n-p.y)<len(p)*40){p.school=best;best.follow=p;if(!(T<(p.schoolMsgT||0))){p.schoolMsgT=T+8;say('een school sluit bij je aan!','#9fe8ff');}}}}  // alleen aansluiten als het midden van de school dichtbij is (anders steeds aan/uit), melding hooguit eens per 8 s
