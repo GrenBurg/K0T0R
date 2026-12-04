@@ -38,6 +38,7 @@ const PAL={
 };
 /* Kleine kleuren per dier (oog, bek, lijnen), bij elkaar zodat zij- en vooraanzicht dezelfde kleuren gebruiken. alg = gedeeld. */
 /* Kleine dingen in de wereld (voer, eitjes, kwallen, kokerwormen): kleuren met een naam. */
+const KL_KUIT=kleuren(['#6a5420','#c8a850','#f4e4a8']);  // klompje viseitjes: rand, ei, glans
 const KL_KLEIN=palet({plankton:'#e8eedc',plankton2:'#b8c4a8',garnaal:'#e8b0a0',garnaal2:'#ffd8c8',garnaalOog:'#202020',eitje:'#e8dcc0',eitje2:'#cfc2a0',kapsel:'#5a4024',kapsel2:'#2a1c10',kapselRib:'#b08a54',loerRand:'#4a4a2e',loerOog:'#c8b448',loerPupil:'#080806',heuvelOog:'#d0c088',egel:'#5a2a24',slangster:'#d8a070',slangster2:'#8a5a34',slangster3:'#b8844e',koker:'#a8a090',koker2:'#e4dece',kokerRand:'#2a2420',tentakel:'#ffe8d8',tentakel2:'#d8442e',tentakel3:'#f07a3a',kwalRand:'#e8f8fa',kwalKlier:'#c88aa8',kwalKlier2:'#a8708e',kwalGlans:'#f0fcff',garnaalLijf:'#f4dcd4',garnaalKop:'#e04838',garnaalGlans:'#ffffff',vlek:'#d8d0b8',vlek2:'#4e5a2e'});
 const DET={
  lepto:palet({lijn:'#1c3a44',lijn2:'#d8ecec',lijn3:'#1a2a30',iris:'#c8d4c8',pupil:'#060a0c',stip:'#0c1418'}),
@@ -541,8 +542,8 @@ const SPEC={
  dap:{rn:45,nursery:true,zone:[130,265],sx:35,roll:true,naam:'Dapedium',wet:'Dapedium',klasse:'straalvinnige vis',len:[0.12,0.25,0.4],draw:SPECIES.dap,spd:[0.35,0.5,1.4],spr:2.2,bd:0.6,bcd:1.6,turn:4,anim:'fish',dot:'#7a6a40',food:['g','b','s','a'],eats:{kreeft:0.6,ammo:0.4},sense:'zijlijn',young:6,ai:'bottom',depth:'bed',eet:'schelpjes, wormen, sponzen, algen',start:-1},  // pixelkit:ok (stip op de kaart)
  pachy:{rn:60,nursery:true,zone:[200,460],sx:30,naam:'Pachycormus',wet:'Pachycormus macropterus',klasse:'straalvinnige vis',len:[0.4,0.9,1.5],draw:SPECIES.pachy,spd:[2.0,2.4,2.8],spr:2.3,bd:0.8,bcd:2.0,turn:3.5,anim:'fish',dot:'#6a8aa0',food:['g'],eats:{lepto:0.35,belem:0.35,ammo:0.3,coro:0.3,lepid:0.35,sauro:0.35},sense:'zijlijn',young:5,ai:'hunter',depth:[4,40],eet:'vissen, belemnieten',start:10},  // pixelkit:ok (stip op de kaart)
  hybodus:{capsule:true,rn:90,nursery:true,zone:[230,460],sx:28,roll:true,naam:'Hybodus',wet:'Hybodus hauffianus',klasse:'haai',len:[0.5,1.1,2.0],draw:SPECIES.hybodus,spd:[1.8,2.2,2.4],spr:2.0,bd:0.8,bcd:2.0,turn:3,anim:'fish',dot:'#6a6a60',food:['b','z'],eats:{lepto:0.4,belem:0.4,dap:0.4,protospinax:0.4,ammo:0.3,coro:0.3,kreeft:0.3,squal:0.4,lepid:0.4,sauro:0.4},sense:'elek',young:3,ai:'hunter',depth:'nearbed',eet:'schelpdieren, kreeftjes, vis',start:-2},  // pixelkit:ok (stip op de kaart)
- plesio:{rn:80,zone:[150,515],sx:200,naam:'Plesiosaurus',wet:'Plesiosaurus dolichodeirus',klasse:'zeereptiel',len:[1.0,2.0,3.5],draw:SPECIES.plesio,spd:[2.0,2.4,6.0],spr:1.7,bd:1.5,bcd:3,turn:2.2,anim:'flip',airS:270,dot:'#5e6a42',food:[],eats:{lepto:0.3,belem:0.3,pachy:0.3,dap:0.3,protospinax:0.3,ammo:0.3,coro:0.3,squal:0.3,lepid:0.3,sauro:0.3},sense:'adem',air:true,young:1,ai:'hunter',depth:[2,40],eet:'vis, belemnieten',start:3},  // pixelkit:ok (stip op de kaart)
- steno:{rn:90,zone:[345,515],sx:420,naam:'Stenopterygius',wet:'Stenopterygius',klasse:'zeereptiel',len:[0.9,1.8,3.0],draw:SPECIES.steno,spd:[2.4,2.8,7.7],spr:1.8,bd:2.5,bcd:4,turn:2.2,anim:'tail',airS:450,dot:'#3c3a3c',food:[],eats:{belem:0.35,lepto:0.3,pachy:0.3,ammo:0.35,coro:0.35,lepid:0.3,sauro:0.3},sense:'nacht',air:true,young:2,ai:'hunter',depth:[3,60],eet:'belemnieten, vis',start:8},  // pixelkit:ok (stip op de kaart)
+ plesio:{live:true,rn:80,zone:[150,515],sx:200,naam:'Plesiosaurus',wet:'Plesiosaurus dolichodeirus',klasse:'zeereptiel',len:[1.0,2.0,3.5],draw:SPECIES.plesio,spd:[2.0,2.4,6.0],spr:1.7,bd:1.5,bcd:3,turn:2.2,anim:'flip',airS:270,dot:'#5e6a42',food:[],eats:{lepto:0.3,belem:0.3,pachy:0.3,dap:0.3,protospinax:0.3,ammo:0.3,coro:0.3,squal:0.3,lepid:0.3,sauro:0.3},sense:'adem',air:true,young:1,ai:'hunter',depth:[2,40],eet:'vis, belemnieten',start:3},  // pixelkit:ok (stip op de kaart)
+ steno:{live:true,rn:90,zone:[345,515],sx:420,naam:'Stenopterygius',wet:'Stenopterygius',klasse:'zeereptiel',len:[0.9,1.8,3.0],draw:SPECIES.steno,spd:[2.4,2.8,7.7],spr:1.8,bd:2.5,bcd:4,turn:2.2,anim:'tail',airS:450,dot:'#3c3a3c',food:[],eats:{belem:0.35,lepto:0.3,pachy:0.3,ammo:0.35,coro:0.35,lepid:0.3,sauro:0.3},sense:'nacht',air:true,young:2,ai:'hunter',depth:[3,60],eet:'belemnieten, vis',start:8},  // pixelkit:ok (stip op de kaart)
  acrodus:{capsule:true,rn:80,nursery:true,zone:[140,300],sx:32,roll:true,naam:'Acrodus',wet:'Acrodus anningiae',klasse:'haai',len:[0.5,1.0,1.8],draw:SPECIES.acrodus,spd:[1.4,1.8,2.0],spr:2.0,bd:0.7,bcd:2.0,turn:3,anim:'fish',dot:'#7a6040',food:['b','z','g','s'],eats:{kreeft:0.6,ammo:0.5},sense:'elek',young:2,ai:'bottom',depth:'nearbed',eet:'schelpdieren, krabben, sponzen',start:-2},  // pixelkit:ok (stip op de kaart)
  protospinax:{capsule:true,rn:70,nursery:true,zone:[230,400],sx:26,roll:true,naam:'Protospinax',wet:'Protospinax annectans',klasse:'haai',len:[0.3,0.6,1.0],draw:SPECIES.protospinax,spd:[0.5,1.6,2.0],spr:3.0,bd:0.4,bcd:2.0,turn:4,anim:'fish',dot:'#867a54',food:['g','b'],eats:{lepto:0.45,belem:0.45,dap:0.4,kreeft:0.5,ammo:0.4},sense:'elek',bury:true,young:3,ai:'ambush',depth:'bed',eet:'vis, belemnieten - uit hinderlaag',start:-1},  // pixelkit:ok (stip op de kaart)
  dory:{rn:99,zone:[0,520],sx:300,naam:'Dorygnathus',wet:'Dorygnathus banthensis',klasse:'pterosaurier',len:[1,1,1],draw:SPECIES.dorygnathus,spd:[5,5,5],spr:2,bd:1,bcd:3,turn:2.5,anim:'flap',pmax:1.2,dot:'#5e4a38',food:[],eats:{lepto:0.2,belem:0.2,dap:0.3,protospinax:0.3},sense:null,young:0,ai:'ptero',depth:'air',eet:'vis',start:-3},  // pixelkit:ok (stip op de kaart)
@@ -553,7 +554,7 @@ const SPEC={
  kreeft:{zone:[60,450],sx:200,rn:99,naam:'Kreeftje',wet:'Proeryon',klasse:'kreeftachtige',len:[0.05,0.1,0.16],draw:SPECIES.proeryon,spd:[0.08,0.12,0.16],spr:4,bd:0.3,bcd:3,turn:3,anim:'fish',dot:'#8a4a32',food:[],eats:{},sense:null,young:0,ai:'bottom',depth:'bed',eet:'aas en wormen',start:-1},  // pixelkit:ok (stip op de kaart)
  croc:{zone:[5,200],sx:60,rn:90,landEggs:true,naam:'Zeekrokodil',wet:'Macrospondylus bollensis',klasse:'krokodil',len:[0.6,1.6,3.5],draw:SPECIES.croc,spd:[1.2,1.8,2.6],spr:2.6,bd:0.6,bcd:2.5,turn:2.5,anim:'fish',pmax:0.4,airS:240,air:true,dot:'#646844',food:[],eats:{lepto:0.4,dap:0.35,pachy:0.35,belem:0.4,ammo:0.5,kreeft:0.4,lepid:0.4,sauro:0.4},sense:'zon',young:4,ai:'hunter',depth:[0.1,4],eet:'vis, belemnieten, ammonieten',start:0.3},  // pixelkit:ok (stip op de kaart)
  squal:{zone:[150,420],sx:250,rn:70,capsule:true,roll:true,naam:'Squaloraja',wet:'Squaloraja polyspondyla',klasse:'spookhaai',len:[0.3,0.6,1.0],draw:SPECIES.squaloraja,spd:[0.6,1.1,1.5],spr:2.2,bd:0.6,bcd:2,turn:3,anim:'fish',dot:'#6a6676',food:['b','z'],eats:{kreeft:0.5,ammo:0.45},sense:'elek',young:2,ai:'bottom',depth:'nearbed',eet:'schelpdieren, kreeftjes',start:-1},  // pixelkit:ok (stip op de kaart)
- temno:{rn:110,zone:[385,518],sx:450,naam:'Temnodontosaurus',wet:'Temnodontosaurus',klasse:'zeereptiel',len:[2.5,5,9],draw:SPECIES.temno,spd:[7,8,9],spr:1.75,bd:2.5,bcd:4,turn:1.6,anim:'tail',airS:720,dot:'#3e5462',food:[],eats:{lepto:0.5,belem:0.5,dap:0.5,pachy:0.5,hybodus:0.5,plesio:0.5,steno:0.5,acrodus:0.5,protospinax:0.5,croc:0.5,squal:0.5,ammo:0.5,coro:0.5,lepid:0.5,sauro:0.5},sense:'nacht',air:true,young:1,ai:'hunter',depth:[5,60],eet:'alles wat groot is',start:15}};  // pixelkit:ok (stip op de kaart)
+ temno:{live:true,rn:110,zone:[385,518],sx:450,naam:'Temnodontosaurus',wet:'Temnodontosaurus',klasse:'zeereptiel',len:[2.5,5,9],draw:SPECIES.temno,spd:[7,8,9],spr:1.75,bd:2.5,bcd:4,turn:1.6,anim:'tail',airS:720,dot:'#3e5462',food:[],eats:{lepto:0.5,belem:0.5,dap:0.5,pachy:0.5,hybodus:0.5,plesio:0.5,steno:0.5,acrodus:0.5,protospinax:0.5,croc:0.5,squal:0.5,ammo:0.5,coro:0.5,lepid:0.5,sauro:0.5},sense:'nacht',air:true,young:1,ai:'hunter',depth:[5,60],eet:'alles wat groot is',start:15}};  // pixelkit:ok (stip op de kaart)
 const CATS=[['vissen',['lepto','dap','pachy']],['haaien',['hybodus','acrodus','protospinax','squal']],['inktvissen',['belem','ammo','coro']],['reptielen',['plesio','steno','temno','croc']]];
 const ORDER=CATS.flatMap(c=>c[1]);let cat=0;
 const SENSE={zijlijn:'zijlijn',elek:'elektrozin',nacht:'nachtzicht',adem:'adem halen',zon:'zonnen op de oever'};
@@ -598,7 +599,7 @@ addEventListener('keyup',e=>{keys[e.code]=false;});
 /* ---------- touch ---------- */
 let isTouch=matchMedia('(pointer:coarse)').matches;
 const joy={id:null,ox:0,oy:0,x:0,y:0,vx:0,vy:0,m:0},JR=46;
-const BTN={x:W-78,y:H-78,r:44},ABTN={x:W-150,y:H-150,r:30},PBTN={x:W/2+22,y:20,r:16},BBTN={x:W/2-22,y:20,r:16};let confirmQ=false;const KBTN={x:W/2+66,y:20,r:16};
+const BTN={x:W-78,y:H-78,r:44},LBTN={x:W-170,y:H-52,r:26},ABTN={x:W-150,y:H-150,r:30},PBTN={x:W/2+22,y:20,r:16},BBTN={x:W/2-22,y:20,r:16};let confirmQ=false;const KBTN={x:W/2+66,y:20,r:16};
 const YES=[W/2-110,190,100,34],NO=[W/2+10,190,100,34];const inR=(x,y,r)=>x>=r[0]&&x<r[0]+r[2]&&y>=r[1]&&y<r[1]+r[3];
 const CARD={w:150,h:142,gx:6,gy:6,x0:11,y0:34};
 const tabRect=i=>[11+i*156,34,150,22];
@@ -618,6 +619,7 @@ function onStart(ev){ev.preventDefault();isTouch=true;initAudio();
   if(Math.hypot(x-PBTN.x,y-PBTN.y)<PBTN.r+10){pressed.KeyP=true;continue;}
   if(x<W/2&&joy.id===null){joy.id=t.identifier;joy.ox=x;joy.oy=y;setJoy(x,y);continue;}
   if(Math.hypot(x-ABTN.x,y-ABTN.y)<ABTN.r+8&&state==='play'){pressed.KeyX=true;continue;}
+  if(layReady()&&Math.hypot(x-LBTN.x,y-LBTN.y)<LBTN.r+8&&state==='play'){pressed.KeyE=true;continue;}
   if(x>=W/2){pressed.Space=true;btnDown=0.15;}}}
 function onMove(ev){ev.preventDefault();for(const t of ev.changedTouches)if(t.identifier===joy.id){const [x,y]=cpos(t);setJoy(x,y);}}
 function onEnd(ev){ev.preventDefault();for(const t of ev.changedTouches)if(t.identifier===joy.id){joy.id=null;joy.m=0;joy.vx=joy.vy=0;}}
@@ -628,6 +630,7 @@ function drawTouch(){if(!isTouch||state!=='play')return;ctx.save();  // pixelkit
  const p=player,ready=p&&p.cd<=0;ctx.globalAlpha=btnDown>0?0.65:0.4;ctx.fillStyle=ready?'#ffe58a':'#8aa4b0';ctx.beginPath();ctx.arc(BTN.x,BTN.y,BTN.r,0,7);ctx.fill();  // pixelkit:ok (bedieningsknoppen)
  if(p&&!ready){ctx.globalAlpha=0.8;ctx.strokeStyle='#ffe58a';ctx.lineWidth=4;ctx.beginPath();ctx.arc(BTN.x,BTN.y,BTN.r-3,-Math.PI/2,-Math.PI/2+Math.PI*2*(1-p.cd/SPEC[p.sp].bcd));ctx.stroke();}  // pixelkit:ok (bedieningsknoppen)
  ctx.globalAlpha=0.9;txt('hap',BTN.x,BTN.y-5,'#04101a',3,'center',null);
+ if(layReady()){const ok=!layWhere(p);ctx.globalAlpha=ok?0.6:0.3;Pixelkit.pxEll(ctx,LBTN.x,LBTN.y,LBTN.r,LBTN.r,'#7ad89a');ctx.globalAlpha=0.9;txt(SPEC[p.sp].live?'baar':'leg',LBTN.x,LBTN.y-5,'#04101a',2,'center',null);}  // pixelkit:ok (bedieningsknop)
  {const A=ABIL[p.sp];if(A){const rd=!(p.abCd>0);ctx.globalAlpha=0.45;ctx.fillStyle=rd?'#e8a0ff':'#8aa4b0';ctx.beginPath();ctx.arc(ABTN.x,ABTN.y,ABTN.r,0,7);ctx.fill();if(!rd){ctx.globalAlpha=0.8;ctx.strokeStyle='#e8a0ff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(ABTN.x,ABTN.y,ABTN.r-2,-Math.PI/2,-Math.PI/2+Math.PI*2*(1-p.abCd/A.cd));ctx.stroke();}ctx.globalAlpha=0.9;txt(A.name.slice(0,7),ABTN.x,ABTN.y-3,'#04101a',1,'center',null);}}  // pixelkit:ok (bedieningsknoppen)
  ctx.globalAlpha=0.5;ctx.fillStyle='#04101a';ctx.beginPath();ctx.arc(PBTN.x,PBTN.y,PBTN.r,0,7);ctx.fill();ctx.fillStyle='#e8f4f8';ctx.fillRect(PBTN.x-6,PBTN.y-7,4,14);ctx.fillRect(PBTN.x+2,PBTN.y-7,4,14);ctx.fillStyle='#04101a';ctx.beginPath();ctx.arc(KBTN.x,KBTN.y,KBTN.r,0,7);ctx.fill();ctx.fillStyle='#e8f4f8';ctx.fillRect(KBTN.x-7,KBTN.y-6,6,12);ctx.fillRect(KBTN.x+1,KBTN.y-6,6,12);ctx.fillStyle='#04101a';ctx.fillRect(KBTN.x-5,KBTN.y-3,3,1);ctx.fillRect(KBTN.x+3,KBTN.y-3,3,1);ctx.fillRect(KBTN.x-5,KBTN.y,3,1);ctx.fillRect(KBTN.x+3,KBTN.y,3,1);  // pixelkit:ok (bedieningsknoppen)
  ctx.fillStyle='#04101a';ctx.beginPath();ctx.arc(BBTN.x,BBTN.y,BBTN.r,0,7);ctx.fill();ctx.strokeStyle='#e8f4f8';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(BBTN.x+4,BBTN.y-7);ctx.lineTo(BBTN.x-4,BBTN.y);ctx.lineTo(BBTN.x+4,BBTN.y+7);ctx.stroke();  // pixelkit:ok (bedieningsknoppen)
@@ -893,7 +896,7 @@ function drawAbilityFx(){const ppm=W/viewW,sx=x=>W/2+(x-camX)*ppm,sy=y=>H/2+(y-c
 function inkTick(dt){for(const k of INK){k.t-=dt;k.r=Math.min(k.R,k.r+dt*k.R*1.5);}INK=INK.filter(k=>k.t>0);if(SNAP){SNAP.t-=dt;if(SNAP.t<=0)SNAP=null;}}
 
 /* ---------- update ---------- */
-function canEat(pred,prey){if(!prey.alive||!pred.alive||pred===prey||prey.sp===pred.sp)return false;if(prey.kid&&pred===player)return false;let r=SPEC[pred.sp].eats[prey.sp];if(r&&pred===player&&pred.abT>0&&pred.sp==='temno')r=0.85;return !!r&&len(prey)<=r*len(pred);}
+function canEat(pred,prey){if(!prey.alive||!pred.alive||pred===prey||prey.sp===pred.sp)return false;if(prey.kid&&pred===player)return false;if(guarded(prey))return false;let r=SPEC[pred.sp].eats[prey.sp];if(r&&pred===player&&pred.abT>0&&pred.sp==='temno')r=0.85;return !!r&&len(prey)<=r*len(pred);}
 function killEnt(prey,pred){if(prey===player&&pred&&prey.abT>0&&(prey.sp==='dap'||prey.sp==='hybodus'||(prey.sp==='ammo'&&len(pred)<2))){prey.hp-=15;pred.tgt=null;pred.cd=5;pred.hunger=Math.min(pred.hunger||0,0.3);const dx=prey.x-pred.x,dy=prey.y-pred.y,d=Math.hypot(dx,dy)||1;prey.vx=dx/d*3;prey.vy=dy/d*3;say(prey.sp==='hybodus'?'au, stekels!':'uitgespuugd!','#ffe58a');if(prey.sp==='ammo')prey.hp+=10;tone(200,0.15,'square',0.08,200);return;}prey.alive=false;if(prey===player){die(pred?'Opgegeten door '+SPEC[pred.sp].naam:prey.dieWhy||'Verhongerd');}}
 function mouth(e){return [e.x+e.dir*len(e)*0.47,e.y];}
 function steer(e,tx,ty,spd,k,dt){const dx=tx-e.x,dy=ty-e.y,d=Math.hypot(dx,dy)||1;e.vx+=(dx/d*spd-e.vx)*Math.min(1,k*dt);e.vy+=(dy/d*spd-e.vy)*Math.min(1,k*dt);}
@@ -924,7 +927,7 @@ function updPlayer(p,dt){const S=SPEC[p.sp],L=len(p),base=S.spd[p.st];let ax=(ke
  if(!cln&&S.air&&p.y<L*0.3+0.05&&still&&LIGHT>0.5){cln=p.land?12:6;how=p.land?'zonnen op de oever':'zonnen';}
  if(cln){p.dirt=Math.max(0,p.dirt-cln*dt);p.clsT=(p.clsT||0)-dt;if(p.clsT<=0&&p.dirt>1){p.clsT=0.35;tone(1200+Math.random()*600,0.04,'sine',0.03,-400);}if(p.cleanHow!==how){p.cleanHow=how;if(p.dirt>3)say(how,'#a8f0b0');}}else p.cleanHow='';
  const dmul=1-0.3*Math.max(0,(p.dirt-50)/50);if(p.dirt>=100){p.hp-=dt*1.5;p.dieWhy='Ziek van de parasieten';}
- p.hidden=inCover(p);p.nurT=Math.max(0,(p.nurT||0)-dt);if(p.st===2&&p.repro>=SPEC[p.sp].rn&&((SPEC[p.sp].nursery&&p.x<=EST)||(SPEC[p.sp].landEggs&&p.land))){p.repro=0;layEggs(p);}
+ p.hidden=inCover(p);p.nurT=Math.max(0,(p.nurT||0)-dt);if(pressed.KeyE)tryLay(p);careTick(p,dt);
  const sick=(p.rostra||0)>=5;const spd=base*(p.burst>0?S.spr:1)*(sick?0.7:1)*dmul*(p.land?0.35:1)*(p.abT>0&&p.sp==='pachy'?1.8:1);if(p.land)ay=0;if(p.abT>0&&p.sp==='pachy')p.energy-=dt*1.5;let tx=ax*spd,ty=ay*spd;if(p.burst>0&&!ax&&!ay)tx=p.dir*spd;
  const ak=(p.burst>0?8:3.2)/(1+L*0.12);if(!p.jumping&&!p.lurk&&!(p.buried&&p.sp==='protospinax')&&!(p.abT>0&&(p.sp==='ammo'||p.sp==='coro'))){p.vx+=(tx-p.vx)*Math.min(1,dt*ak);p.vy+=(ty-p.vy)*Math.min(1,dt*ak);}else if(p.buried&&!p.lurk){p.vx*=0.8;p.vy*=0.8;}faceV(p,0.03);
  p.energy-=dt*(0.6+0.25*p.st);if(p.rostra>0){p.rostra=Math.max(0,p.rostra-dt/20);}if(sick){p.hp-=dt*3;p.dieWhy='Maag verstopt door belemnietpunten';if(!p.sickMsg){p.sickMsg=1;say('buikpijn!','#ff9a8a');}}else p.sickMsg=0;if(p.energy<=0){p.energy=0;p.hp-=dt*9;p.dieWhy='Verhongerd';}else if(p.energy>45)p.hp=Math.min(100,p.hp+dt*(p.dirt>50?2:4));
@@ -940,13 +943,34 @@ function updPlayer(p,dt){const S=SPEC[p.sp],L=len(p),base=S.spd[p.st];let ax=(ke
 function feed(p,g,en,kind){p.meals=p.meals||[];if(kind&&kind!=='p'){if(p.meals.length>=2&&!p.meals.slice(-4).includes(kind)){g*=1.5;en*=1.3;say('afwisseling!','#a8f0b0');}p.meals.push(kind);if(p.meals.length>8)p.meals.shift();}
  p.energy=Math.min(100,p.energy+en);score+=g*5;
  if(p.st<2){p.grow+=g;if(p.grow>=GN[p.st]){p.grow=0;p.st++;score+=100;SFX.grow();say(STN[p.st]+'!');}}
- else{const rn=SPEC[p.sp].rn;p.repro=Math.min(rn,p.repro+g);if(p.repro>=rn){if(SPEC[p.sp].landEggs&&!p.land){if(!(p.nurT>0)){p.nurT=6;say('kruip op de oever','#f4c0b0');say('om eieren te leggen','#f4c0b0');}}else if(SPEC[p.sp].nursery&&p.x>EST){if(!(p.nurT>0)){p.nurT=6;say('zwem naar het estuarium','#f4c0b0');say('om eitjes te leggen','#f4c0b0');}}else{p.repro=0;layEggs(p);}}}}
+ else{const rn=SPEC[p.sp].rn;p.repro=Math.min(rn,p.repro+g);if(p.repro>=rn&&!(p.nurT>0)){p.nurT=8;const w=layWhere(p);if(w)say(w,'#f4c0b0');else say((isTouch?'tik op de knop ':'druk op e ')+(SPEC[p.sp].live?'om te bevallen':'om eitjes te leggen'),'#9fe8ff');}}}
 let EGGS=[];
-function layEggs(p){const S=SPEC[p.sp],n=S.young;if(S.capsule||S.landEggs){for(let i=0;i<n;i++){const x=p.x+(i-(n-1)/2)*0.5+(Math.random()-0.5)*0.2;EGGS.push({sp:p.sp,x,y:bed(x)-(S.landEggs?0.04:0.03),t:60+Math.random()*45,s:len(p)*0.09,v:Math.random()});}score+=n*40;SFX.kids();say(n+(S.landEggs?' eieren gelegd':' eikapsels gelegd'),'#9fe8ff');say('ze komen over ruim een minuut uit','#cfe4ec');return;}
- let s=null;if(p.sp==='lepto'){s=spawnSchool(p.x,p.y,true);s.tx=p.x;s.ty=p.y;}
- for(let i=0;i<n;i++){const e=mkEnt(p.sp,0,p.x-p.dir*len(p)*0.3+(Math.random()-0.5)*len(p)*0.5,p.y+(Math.random()-0.5)*len(p)*0.3);e.kid=true;e.dir=p.dir;if(s){e.ai='school';e.school=s;}else if(S.air)e.leader=p;else{e.dir=Math.random()<0.5?1:-1;e.hd=Math.random()*Math.PI*2;e.mt=Math.random()*4;}ents.push(e);}
- score+=n*20*(S.air?4:1);SFX.kids();say(S.air?(n>1?n+' jongen geboren!':'een jong geboren!'):n+' jongen!','#9fe8ff');}
-function die(why){SFX.die();deathInfo={why,t:0};let kids=ents.filter(e=>e.alive&&e.kid&&e.sp===player.sp);if(!kids.length){const eg=EGGS.filter(q=>q.sp===player.sp);if(eg.length){eg.sort((a,b)=>Math.abs(a.x-player.x)-Math.abs(b.x-player.x));const q=eg[0];EGGS.splice(EGGS.indexOf(q),1);const e=mkEnt(q.sp,0,q.x,q.y-0.08);e.kid=true;ents.push(e);kids=[e];}}
+const HOME={plesio:[0,EST],steno:[0,EST],temno:[240,390]};
+function layReady(){const p=player;return !!(p&&p.alive&&p.st===2&&p.repro>=SPEC[p.sp].rn);}
+function careKids(p){return ents.filter(e=>e.alive&&e.care&&e.sp===p.sp);}
+/* waar mag je leggen of bevallen? geeft een melding terug als het hier niet kan */
+function layWhere(p){const S=SPEC[p.sp];if(careKids(p).length)return 'zorg eerst voor je jong';
+ if(S.landEggs)return p.land?'':'kruip op de oever om eieren te leggen';
+ if(S.live){if(p.sp==='temno')return zoneOf(p.x)===2?'':'zwem naar het plateau om te bevallen';return p.x<=EST?'':'zwem naar het estuarium om te bevallen';}
+ if(S.nursery&&p.x>EST)return 'zwem naar het estuarium om eitjes te leggen';
+ if(bed(p.x)-p.y>Math.max(1.5,len(p)*3))return 'zwem naar de bodem om eitjes te leggen';return '';}
+function tryLay(p){const S=SPEC[p.sp];if(p.st<2){say('je bent nog niet volwassen','#f4c0b0');return;}
+ if(p.repro<S.rn){say(S.live?'je bent nog niet zwanger genoeg':'je eitjes zijn nog niet klaar','#f4c0b0');return;}
+ const w=layWhere(p);if(w){say(w,'#f4c0b0');return;}p.repro=0;layEggs(p);}
+function layEggs(p){const S=SPEC[p.sp],n=S.young;
+ if(S.capsule||S.landEggs){for(let i=0;i<n;i++){const x=p.x+(i-(n-1)/2)*0.5+(Math.random()-0.5)*0.2;EGGS.push({sp:p.sp,x,y:bed(x)-(S.landEggs?0.04:0.03),t:240+Math.random()*120,s:len(p)*0.09,v:Math.random()});}score+=n*40;SFX.kids();say(n+(S.landEggs?' eieren gelegd':' eikapsels gelegd'),'#9fe8ff');say('ze komen over 4 tot 6 minuten uit','#cfe4ec');return;}
+ if(S.live){const H=HOME[p.sp]||[0,EST];for(let i=0;i<n;i++){const e=mkEnt(p.sp,0,p.x-p.dir*len(p)*0.3+(Math.random()-0.5)*len(p)*0.5,p.y+(Math.random()-0.5)*len(p)*0.3);e.kid=true;e.dir=p.dir;e.leader=p;e.care=true;e.home=H;ents.push(e);}
+  score+=n*80;SFX.kids();say(n>1?n+' jongen geboren!':'een jong geboren!','#9fe8ff');say('blijf erbij tot het een tiener is','#cfe4ec');return;}
+ const x=p.x,q={sp:p.sp,x,y:bed(x)-0.02,t:120+Math.random()*30,s:len(p)*0.09,v:Math.random(),kuit:true,n,n0:n,ck:1};EGGS.push(q);
+ score+=n*20;SFX.kids();say('kuit gelegd','#9fe8ff');say('komt over ongeveer 2 minuten uit','#cfe4ec');}
+/* jong van een levendbarend dier: blijf erbij in de kraamkamer tot het een tiener is */
+function careTick(p,dt){const K=careKids(p);if(!K.length)return;p.careT=Math.max(0,(p.careT||0)-dt);const D=Math.max(8,len(p)*4);
+ const far=K.every(e=>Math.hypot(e.x-p.x,e.y-p.y)>D),H=K[0].home,out=p.x<H[0]-2||p.x>H[1]+2;
+ if((far||out)&&p.careT<=0){p.careT=6;say(out?(p.sp==='temno'?'blijf op het plateau bij je jong':'blijf in het estuarium bij je jong'):'je jong is alleen!','#ff9a8a');}}
+function guarded(e){const p=player;return !!(e.care&&p&&p.alive&&p.sp===e.sp&&Math.hypot(e.x-p.x,e.y-p.y)<Math.max(8,len(p)*4));}
+function hatchKuit(q){const S=SPEC[q.sp];let s=null;if(q.sp==='lepto'){s=spawnSchool(q.x,q.y-0.3,true);s.tx=q.x;s.ty=q.y-0.3;}
+ for(let i=0;i<q.n;i++){const e=mkEnt(q.sp,0,q.x+(Math.random()-0.5)*0.3,q.y-0.08-Math.random()*0.15);e.kid=true;if(s){e.ai='school';e.school=s;}else{e.dir=Math.random()<0.5?1:-1;e.hd=Math.random()*Math.PI*2;e.mt=Math.random()*4;}ents.push(e);}}
+function die(why){SFX.die();deathInfo={why,t:0};let kids=ents.filter(e=>e.alive&&e.kid&&e.sp===player.sp);if(!kids.length){const eg=EGGS.filter(q=>q.sp===player.sp);if(eg.length){eg.sort((a,b)=>Math.abs(a.x-player.x)-Math.abs(b.x-player.x));const q=eg[0];if(q.kuit&&q.n>1)q.n--;else EGGS.splice(EGGS.indexOf(q),1);const e=mkEnt(q.sp,0,q.x,q.y-0.08);e.kid=true;ents.push(e);kids=[e];}}
  if(kids.length){kids.sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y));deathInfo.next=kids[0];state='swap';}else state='over';}
 function takeOver(k){k.ai='player';k.kid=false;k.energy=70;k.repro=0;k.cd=0;k.burst=0;k.hp=100;k.school=null;k.air=airMax(k);k.abCd=0;k.abT=0;k.lurk=false;k.lurkB=false;k.jumping=false;k.leader=null;k.dirt=0;k.rostra=0;k.meals=[];k.buried=false;player=k;gen++;deathInfo=null;state='play';say('generatie '+gen,'#9fe8ff');}
 
@@ -967,7 +991,7 @@ function cruise(e,dt,frac){const S=SPEC[e.sp],L=len(e),sp=S.spd[e.st]*frac;
  const k=1.2/(1+L*0.1);e.vx+=(Math.cos(e.hd)*sp-e.vx)*Math.min(1,dt*k);e.vy+=(Math.sin(e.hd)*sp-e.vy)*Math.min(1,dt*k);faceV(e,sp*0.3+0.01);}
 function modeTick(e,dt){const B=BEH[e.sp]||{cr:0.35,rest:0.2};e.mt=(e.mt||0)-dt;if(e.mt<=0){e.rest=Math.random()<B.rest;e.mt=e.rest?2+Math.random()*4:5+Math.random()*10;}return e.rest?0.06:B.cr;}
 function syncHd(e){if(Math.hypot(e.vx,e.vy)>0.01)e.hd=Math.atan2(e.vy,e.vx);}
-function follow(e,dt){const l=e.leader;if(!l||!l.alive||l.leader){e.leader=null;return false;}const L=len(e),sp=SPEC[e.sp].spd[e.st];
+function follow(e,dt){const l=e.leader;if(!l||!l.alive||l.leader){e.leader=null;return false;}if(e.home&&(l.x<e.home[0]||l.x>e.home[1])){e.vx*=0.9;if(e.x>e.home[1])e.vx=Math.min(e.vx,-0.3);if(e.x<e.home[0])e.vx=Math.max(e.vx,0.3);faceV(e,0.05);syncHd(e);return true;}const L=len(e),sp=SPEC[e.sp].spd[e.st];
  if(e.slot===undefined)e.slot=Math.random();const side=(e.slot-0.5)*2,ox=-l.dir*(len(l)*1.4+e.slot*L*2),oy=side*len(l)*0.8;
  const tx=l.x+ox,ty=l.y+oy,d=Math.hypot(tx-e.x,ty-e.y);steer(e,tx,ty,Math.min(sp*1.3,Math.hypot(l.vx,l.vy)+d*0.6),1.5/(1+L*0.1),dt);faceV(e,0.05);syncHd(e);return true;}
 function findThreat(e){let best=null,bd=1e9;for(const q of ents){if(!canEat(q,e))continue;const d=Math.hypot(q.x-e.x,q.y-e.y),lq=len(q);let R;
@@ -1056,10 +1080,14 @@ function update(dt){T+=dt;bakesThisFrame=0;bigBakes=0;
 function updAI(dt){updSchools(dt);
  for(const e of ents){if(!e.alive)continue;animStep(e,dt);
   if(e!==player&&CARC&&carcAI(e,dt)){}else if(e.ai==='school')updSchoolFish(e,dt);else if(e.ai==='belem')updBelem(e,dt);else if(e.ai==='hunter')updHunter(e,dt);else if(e.ai==='ambush')updAmbush(e,dt);else if(e.ai==='ptero')updPtero(e,dt);else if(e.ai==='drift')updDrift(e,dt);else if(e.ai==='bottom')updBottom(e,dt);
-  if(e.kid){e.grow+=dt*0.45;if(e.st<2&&e.grow>=GN[e.st]*1.3){e.grow=0;e.st++;}if(e.st===2&&e.grow>40){e.kid=false;e.leader=null;}}
+  if(e.kid){e.grow+=dt*0.45;if(e.st<2&&e.grow>=GN[e.st]*1.3){e.grow=0;e.st++;if(e.care){e.care=false;e.home=null;if(player&&player.alive&&player.sp===e.sp&&!careKids(player).length){say('je jong is nu een tiener!','#9fe8ff');say('je kunt weer overal heen','#cfe4ec');}}}if(e.st===2&&e.grow>40){e.kid=false;e.leader=null;}}
   e.x+=e.vx*dt;e.y+=e.vy*dt;if(e.ai!=='ptero'&&!e.land&&!e.buried&&e.y>0)e.x+=curAt(e.x,e.y)*dt;clampPos(e);if(e.ai==='ptero'){if(e.ly!==undefined&&(e.ly<0)!==(e.y<0))splash(e.x,e.y>=0);e.ly=e.y;}}
  for(const p of FX){p.t-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.k==='d')p.vy+=9.8*dt;else if(p.k==='s'){p.vy*=0.96;p.vx*=0.96;}else{p.vy-=0.4*dt;if(p.y<0)p.t=0;}}
- for(let i=EGGS.length-1;i>=0;i--){const q=EGGS[i];q.t-=dt;if(q.t<=0){EGGS.splice(i,1);const e=mkEnt(q.sp,0,q.x,q.y-0.08);e.kid=true;e.dir=Math.random()<0.5?1:-1;e.hd=e.dir>0?-0.3:Math.PI+0.3;ents.push(e);if(player&&player.alive&&q.sp===player.sp&&Math.abs(q.x-player.x)<60){say('een jong is uitgekomen!','#9fe8ff');[1046,1318].forEach((f,i)=>tone(f,0.1,'triangle',0.07,0,i*0.08));}}}
+ for(let i=EGGS.length-1;i>=0;i--){const q=EGGS[i];q.t-=dt;const mine=player&&player.alive&&q.sp===player.sp&&Math.abs(q.x-player.x)<60;
+  if(q.kuit){q.ck-=dt;if(q.ck<=0){q.ck=1;for(const e of ents){if(!e.alive||e===player||e.sp===q.sp||e.kid&&e.st===0)continue;const F=SPEC[e.sp].food||[];if(!(F.includes('g')||F.includes('b')||F.includes('z')))continue;if(len(e)>1.5||Math.abs(e.x-q.x)>0.6||Math.abs(e.y-q.y)>0.7||Math.random()>0.3)continue;
+    q.n--;if(mine)say(q.n>0?'iets eet van je kuit!':'je kuit is opgegeten','#ff9a8a');break;}
+   if(q.n<=0){EGGS.splice(i,1);continue;}}}
+  if(q.t<=0){EGGS.splice(i,1);if(q.kuit)hatchKuit(q);else{const e=mkEnt(q.sp,0,q.x,q.y-0.08);e.kid=true;e.dir=Math.random()<0.5?1:-1;e.hd=e.dir>0?-0.3:Math.PI+0.3;ents.push(e);}if(mine){say(q.kuit?'je kuit is uitgekomen!':'een jong is uitgekomen!','#9fe8ff');[1046,1318].forEach((f,i)=>tone(f,0.1,'triangle',0.07,0,i*0.08));}}}
  inkTick(dt);
  for(const e of ents){if(!e.alive||Math.abs(e.x-camX)>viewW)continue;const v=Math.hypot(e.vx||0,e.vy||0),L=len(e);if(v>0.25&&bed(e.x)-e.y<L*0.35+0.08&&Math.random()<dt*v*3)FX.push({k:'s',x:e.x+(Math.random()-0.5)*L*0.6,y:bed(e.x)-0.02,vx:(Math.random()-0.5)*0.3-(e.vx||0)*0.2,vy:-0.1-Math.random()*0.25,t:0.6+Math.random()*0.6});}  // modderwolkjes
  for(const d of DRIFT){d.spd=(0.12+0.1*d.v+curAt(d.x,0.5)*0.6);d.x+=dt*d.spd;d.ph+=dt;if(d.x>WORLD.w-4&&Math.abs(d.x-camX)>viewW)d.x=260;}  // elke stam eigen tempo, sneller in de stroming
@@ -1135,7 +1163,10 @@ function drawEnts(){const ppm=W/viewW,ppmT=W/VIEWS[zoomLv],scl=ppm/ppmT;fgx.clea
   for(let x=0;x<W;x++){const yb=Math.round(sy(bed(camX+(x+0.5-W/2)/ppm)))+1;if(yb<H)dcx.clearRect(x,Math.max(0,yb),1,H-Math.max(0,yb));}  // wat onder de bodemlijn valt, wegknippen
   fgx.drawImage(dc,0,0);}
  drawDrift(sx,sy,ppm);drawJellies(sx,sy,ppm,ppmT);drawCarc(sx,sy,ppm,ppmT);
- for(const q of EGGS){const X=sx(q.x),Y=sy(q.y),Lp=Math.max(4,q.s*ppm),wd=Math.max(3,Lp*0.42);if(X<-Lp||X>W+Lp||Y<-Lp||Y>H+Lp)continue;if(q.sp==='ammo'||q.sp==='coro'){const r=Math.max(1,Math.round(0.01*ppm));for(let k=0;k<7;k++){fgx.fillStyle=k%2?KL_KLEIN.eitje:KL_KLEIN.eitje2;fgx.fillRect(Math.round(X+(h2(k,1)-0.5)*r*8),Math.round(Y-h2(k,2)*r*4-r),r*2,r*2);}continue;}if(q.sp==='croc'){const r=Math.max(2,Math.round(0.035*ppm));Pixelkit.pxEll(fgx,X,Y-r*0.7,r*0.75+1,r+1,KL_EI[0]);Pixelkit.pxEll(fgx,X,Y-r*0.7,r*0.75,r,KL_EI[1]);fgx.fillStyle=KL_EI[2];fgx.fillRect(Math.round(X-r*0.3),Math.round(Y-r*1.2),Math.max(1,r>>1),Math.max(1,r>>1));continue;}const wob=Math.sin(T*2+q.v*9)*(q.t<10?1:0);
+ for(const q of EGGS){const X=sx(q.x),Y=sy(q.y),Lp=Math.max(4,q.s*ppm),wd=Math.max(3,Lp*0.42);if(X<-Lp||X>W+Lp||Y<-Lp||Y>H+Lp)continue;if(q.kuit){if(ppm<20){fgx.fillStyle=KL_KUIT[1];fgx.fillRect(Math.round(X)-1,Math.round(Y)-1,2,1);continue;}const r=Math.max(1,Math.round(0.006*ppm)),sw=0.07*ppm,sd=(q.v*997)|0;
+  for(let k=0;k<q.n0;k++){if(k>=q.n)break;const a=h2(k,sd)*Math.PI*2,d=Math.sqrt(h2(k,sd+1)),ex=Math.round(X+Math.cos(a)*d*sw),ey=Math.round(Y-r-Math.abs(Math.sin(a))*d*sw*0.45);
+   if(r<2){fgx.fillStyle=KL_KUIT[0];fgx.fillRect(ex,ey+1,2,1);fgx.fillStyle=KL_KUIT[1];fgx.fillRect(ex,ey,2,1);continue;}Pixelkit.pxEll(fgx,ex,ey+1,r+0.5,r,KL_KUIT[0]);Pixelkit.pxEll(fgx,ex,ey,r,r,KL_KUIT[1]);fgx.fillStyle=KL_KUIT[2];fgx.fillRect(ex+Math.round(r*0.3),ey-Math.round(r*0.6),Math.max(1,r>>1),Math.max(1,r>>1));}continue;}
+  if(q.sp==='ammo'||q.sp==='coro'){const r=Math.max(1,Math.round(0.01*ppm));for(let k=0;k<7;k++){fgx.fillStyle=k%2?KL_KLEIN.eitje:KL_KLEIN.eitje2;fgx.fillRect(Math.round(X+(h2(k,1)-0.5)*r*8),Math.round(Y-h2(k,2)*r*4-r),r*2,r*2);}continue;}if(q.sp==='croc'){const r=Math.max(2,Math.round(0.035*ppm));Pixelkit.pxEll(fgx,X,Y-r*0.7,r*0.75+1,r+1,KL_EI[0]);Pixelkit.pxEll(fgx,X,Y-r*0.7,r*0.75,r,KL_EI[1]);fgx.fillStyle=KL_EI[2];fgx.fillRect(Math.round(X-r*0.3),Math.round(Y-r*1.2),Math.max(1,r>>1),Math.max(1,r>>1));continue;}const wob=Math.sin(T*2+q.v*9)*(q.t<10?1:0);
   for(let k=0;k<Lp;k++){const t=k/Lp,w=wd*Math.sin(Math.PI*Math.min(1,t*1.15)),x=Math.round(X-Lp*0.5+k+wob),y0=Math.round(Y-w/2-Lp*0.1);fgx.fillStyle=KL_KLEIN.kapsel;fgx.fillRect(x,y0,1,Math.max(1,Math.round(w)));fgx.fillStyle=KL_KLEIN.kapsel2;fgx.fillRect(x,y0+Math.max(1,Math.round(w))-1,1,1);if((k%Math.max(2,Math.round(wd*0.6)))===0){fgx.fillStyle=KL_KLEIN.kapselRib;fgx.fillRect(x,y0,1,Math.max(1,Math.round(w)));}}
   fgx.fillStyle=KL_KLEIN.kapsel2;fgx.fillRect(Math.round(X+Lp*0.5),Math.round(Y-Lp*0.1),Math.max(1,Math.round(Lp*0.25)),1);}
  const order=[...ents].sort((a,b)=>len(b)-len(a));
@@ -1191,7 +1222,7 @@ function drawHUD(){if(!player)return;const p=player,S=SPEC[p.sp];  // pixelkit:u
  if(S.air){bar(12,y,120,p.air/airMax(p),'#8ad8ff','adem',p.air<Math.max(10,airMax(p)*0.12));y+=16;}
  bar(12,y,120,(p.dirt||0)/100,'#9a8a5a','vuil',(p.dirt||0)>85);y+=16;
  {const A=ABIL[p.sp];if(A){const act=p.abT>0||p.buried&&(A.id==='graaf'||A.id==='loer');bar(12,y,120,act?1:1-(p.abCd||0)/A.cd,act?'#ffe58a':(p.abCd>0?'#6a7a84':'#e8a0ff'),(isTouch?'':'x: ')+A.name);y+=16;}}
- if(p.st<2)bar(12,y,120,p.grow/GN[p.st],'#5ab0d8','groei');else bar(12,y,120,p.repro/S.rn,'#7ad89a',S.air?'zwanger':'kuit');
+ if(p.st<2)bar(12,y,120,p.grow/GN[p.st],'#5ab0d8','groei');else{const full=p.repro>=S.rn,ok=full&&!layWhere(p);bar(12,y,120,p.repro/S.rn,'#7ad89a',full?((isTouch?'':'e: ')+(S.live?'bevallen':'leggen')):(S.live?'zwanger':S.capsule||S.landEggs?'eieren':'kuit'),ok);}
  if(p.rostra>=0.5){const n=Math.floor(p.rostra+0.5);txt('maag',12,y+16,'#cfe4ec',2);for(let i=0;i<5;i++){ctx.fillStyle=i<n?(n>=5?((T*4|0)%2?'#ff6a5a':'#ffb0a0'):'#e8d8c0'):'#1a2c38';ctx.fillRect(52+i*10,y+16,7,10);}}
  if(p.hidden)txt(p.fgHide?({r:'verstopt achter de rotsen',a:'verstopt achter het wier',s:'verstopt achter de sponzen'})[p.fgHide]:inAlgae(p)?'verstopt in de algen':inCave(p)?'verstopt in een grot':'onder het drijfhout',W-12,52,'#a8f0b0',2,'right');else if(!p.cleaning&&decoNear(p.x,3).some(d=>d.t==='station'&&Math.hypot(d.x-p.x,d.y-p.y)<3))txt('poetsplek dichtbij',W-12,52,'#f4c0b0',2,'right');if(p.school)txt('in een school',W-12,p.hidden?66:52,'#9fe8ff',2,'right');
  txt('punten '+Math.floor(score),W-12,10,'#ffe58a',2,'right');txt('diepte '+Math.max(0,p.y).toFixed(0)+' m',W-12,24,'#cfe4ec',2,'right');
@@ -1213,7 +1244,7 @@ function drawChoose(){ctx.fillStyle='#020a12b0';ctx.fillRect(0,0,W,H);txt('kies 
   if(ABIL[sp])txt('speciaal: '+ABIL[sp].name,x+w/2,y+h-26,'#e8a0ff',1,'center');txt(S.air?'levendbarend':'legt eitjes',x+w/2,y+h-14,'#7aa2b4',1,'center');});
  txt(isTouch?'tik op een groep of soort - tik nog eens om te starten':'pijltjes: kiezen   spatie: start   b: boekje',W/2,H-14,'#6f93a3',1,'center');}
 function render(){paintSky();drawBG();drawBgDecor();drawCaustics();drawEnts();drawShrimps();drawFg();drawFx();drawAbilityFx();drawSnow();drawRain();drawMurk();drawDark();drawGlow();drawLightning();drawLateral();  // pixelkit:ui
- if(state==='title'){panel([['jura','#ffe58a',5],['proef - werkversie','#9fc4d4'],[''],['kies een soort en overleef de voedselketen','#e8f4f8'],[isTouch?'links slepen: zwemmen   rechts tikken: hap':'pijltjes: zwemmen  spatie: hap  x: speciaal','#cfe4ec'],['eet, word groot, krijg jongen','#cfe4ec'],[isTouch?'':'p: pauze  esc: andere soort  m: geluid  f: volscherm','#6f93a3'],[''],[isTouch?'tik om verder te gaan':'spatie = verder','#ffe58a']],70);return;}
+ if(state==='title'){panel([['jura','#ffe58a',5],['proef - werkversie','#9fc4d4'],[''],['kies een soort en overleef de voedselketen','#e8f4f8'],[isTouch?'links slepen: zwemmen   rechts tikken: hap':'pijltjes: zwemmen  spatie: hap  x: speciaal  e: leggen','#cfe4ec'],['eet, word groot, krijg jongen','#cfe4ec'],[isTouch?'':'p: pauze  esc: andere soort  m: geluid  f: volscherm','#6f93a3'],[''],[isTouch?'tik om verder te gaan':'spatie = verder','#ffe58a']],70);return;}
  if(state==='choose'){drawChoose();if(bookOn)drawBook();if(cardOn)drawCard(cardOn);return;}
  drawHUD();drawWorldHUD();
  if(state==='swap')panel([[deathInfo.why,'#ff9a8a'],['je speelt verder als je jong','#9fe8ff']],140);
