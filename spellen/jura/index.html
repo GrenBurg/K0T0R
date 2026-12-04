@@ -628,7 +628,8 @@ function genDeco(){DECO=[];DRIFT=[];let seed=7;const R=()=>{seed=(seed*16807)%21
  for(let i=0;i<8;i++){const x=260+R()*250,L=3+R()*4,st=[];const n=2+Math.floor(R()*5);for(let k=0;k<n;k++)st.push({dx:(R()-0.5)*L*0.85,l:1.2+R()*3.2,v:R()});DRIFT.push({x,L,st,v:R(),ph:R()*6});}
  for(let x=150;x<505;){x+=18+R()*30;const L=2.5+R()*4.5;DECO.push({t:'sunk',x,y:bed(x),L,v:R()});}  // gezonken stammen
  for(let x=40;x<515;){const deep=x>410,rf=reefF(x);x+=deep?2+R()*5:0.5+R()*(2.5-1.5*rf);if(R()<(deep?0.5:0.55+0.35*rf))DECO.push({t:'shells',x,y:bed(x),s:0.2+R()*(deep?0.4:0.6),v:R(),deep});}  // schelpenbedden en -gruis
- genWorldDeco(R);DECO.sort((a,b)=>a.x-b.x);algRecalc();}
+ const ANCH={rock:0.42,sponge:0.25};for(const d of DECO){const h=ANCH[d.t];if(h)d.y=Math.max(bed(d.x),bed(d.x-h*d.s),bed(d.x+h*d.s));}  // op het diepste punt onder de voet
+ genWorldDeco(R);for(const d of DECO){const h={oyster:0.4,seep:0.4}[d.t];if(h)d.y=Math.max(bed(d.x),bed(d.x-h*d.s),bed(d.x+h*d.s));}DECO.sort((a,b)=>a.x-b.x);algRecalc();}
 function algRecalc(){ALGH.fill(1e9);for(const d of DECO)if(d.t==='alga'||d.t==='chara'){const i=Math.floor(d.x);ALGH[i]=Math.min(ALGH[i],d.y-d.s*(0.4+0.6*d.hp/d.max));}}
 function inCover(e){if(e.fgHide||inAlgae(e)||inCave(e))return true;for(const d of DRIFT){if(Math.abs(e.x-d.x)>d.L)continue;for(const s of d.st)if(Math.abs(e.x-(d.x+s.dx))<0.6+len(e)*0.3&&e.y<s.l+0.4)return true;}return false;}
 function inAlgae(e){const i=Math.floor(e.x);if(i<0||i>519||ALGH[i]>1e8)return false;return e.y>ALGH[i]+len(e)*0.2;}
@@ -646,7 +647,8 @@ function bakeSponge(px,v,f){return bakeX('S',v.toFixed(2)+'_'+f,0,px,()=>{const 
 function drawDeco(sx,sy,ppm,ppmT){const x0=camX-viewW*0.6-3,x1=camX+viewW*0.6+3,vh=viewW*H/W;
  const scl=ppm/ppmT;
  for(const d of DECO){if(d.x<x0)continue;if(d.x>x1)break;const X=sx(d.x),Y=sy(d.y);if(Y<-20)continue;if(WDECO[d.t]){drawWDeco(d,X,Y,ppm,ppmT,scl);continue;}
-  if(d.t==='shells'){const px=Math.round(d.s*ppmT);if(px<6)continue;const b=Math.min(px,360),c=bakeX('B',d.v.toFixed(2)+(d.deep?'d':''),0,b,()=>shellBed(b,d.v,d.deep));if(c)sprAt(c,X,Y,px,b,scl);continue;}
+  if(d.t==='shells'){const px=Math.round(d.s*ppmT);if(px<6)continue;if(d.tl===undefined)d.tl=Math.round(cl((bed(d.x+d.s/2)-bed(d.x-d.s/2))/d.s,-0.6,0.6)*20)/20;const b=Math.min(px,360),c=bakeX('B',d.v.toFixed(2)+(d.deep?'d':'')+d.tl,0,b,()=>shellBed(b,d.v,d.deep,d.tl));
+   if(c){const k=scl*px/b;fgx.drawImage(c,Math.round(X-c.width*k/2),Math.round(Y-c._mid*k),Math.round(c.width*k),Math.round(c.height*k));}continue;}  // schuin mee met de bodem
   if(d.t==='sunk'){const lp=Math.round(d.L*ppmT);if(lp<8)continue;const b=Math.min(lp,1600),thb=Math.max(3,Math.round(b*0.42/d.L)),k=scl*lp/b,tilt=cl((bed(d.x+d.L/2)-bed(d.x-d.L/2))/d.L,-0.35,0.35);
    const c=bakeX('Z',d.v.toFixed(2),0,b,()=>{const o=logSprite(b,thb,d.v,{sunk:true,tilt});const cv=o.im.canvas();cv._o=o;return cv;});if(!c)continue;
    const w=Math.round(c.width*k),h=Math.round(c.height*k);fgx.drawImage(c,Math.round(X-w/2),Math.round(Y-(c._o.cy+thb*0.25)*k),w,h);continue;}
@@ -729,10 +731,10 @@ function shellLayer(S,kind,x,y,r,v){
  else if(kind==='belem'){const a=(v-0.5)*0.5,ca=Math.cos(a),sa=Math.sin(a),l=r*1.05,w=Math.max(0.8,r*0.2);S.layer({ramps:[RAMP_BELEM],R:Math.max(1,w),spec:0.35,sep:1}).poly([[x-ca*l-sa*w,y-sa*l+ca*w],[x+ca*l*0.7-sa*w,y+sa*l*0.7+ca*w],[x+ca*l,y+sa*l],[x+ca*l*0.7+sa*w,y+sa*l*0.7-ca*w],[x-ca*l+sa*w,y-sa*l-ca*w]],false);}
  else S.layer({ramps:[RAMP_AMMS],R:Math.max(1,r*0.5),spec:0.2,sep:1,ipat:(px,py)=>{const dx=px+0.5-x,dy=py+0.5-y;return Math.sin(Math.atan2(dy,dx)+Math.hypot(dx,dy)*2.6/Math.max(1,r*0.3))>0.6?-1:0;}}).ell(x,y,r,r);}
 // een bedje schelpen of schelpengruis; deep: alleen dode belemnieten en ammonietschelpen
-function shellBed(px,v,deep){const W=px+4,H=Math.max(6,Math.round(px*0.35))+4,S=Sprite(W,H),n=Math.max(2,Math.round(px/9));
- for(let i=0;i<n;i++){const u=h2(i,Math.round(v*977)),r=Math.max(1.5,px*(0.04+0.05*h2(i,31))),x=2+r+u*(px-2*r),y=H-2-r*0.55-h2(i,57)*H*0.25;
+function shellBed(px,v,deep,tilt=0){const ex=Math.ceil(Math.abs(tilt)*px),W=px+4,H=Math.max(6,Math.round(px*0.35))+4+ex,mid=H-2-ex/2,S=Sprite(W,H),n=Math.max(2,Math.round(px/9));
+ for(let i=0;i<n;i++){const u=h2(i,Math.round(v*977)),r=Math.max(1.5,px*(0.04+0.05*h2(i,31))),x=2+r+u*(px-2*r),y=mid+(x-W/2)*tilt-r*0.55-h2(i,57)*(H-ex)*0.25;
   const kind=deep?(h2(i,7)<0.6?'belem':'ammo'):(h2(i,7)<0.45?'kam':h2(i,7)<0.85?'oester':'belem');shellLayer(S,kind,x,y,r,h2(i,11));}
- return S.render().canvas();}
+ const c=S.render().canvas();c._mid=mid;return c;}
 // degenkrab (Mesolimulus), kijkt naar rechts; f = pootjesfase 0/1
 function crabSprite(px,f){const W=px+4,H=Math.max(5,Math.round(px*0.5))+4,S=Sprite(W,H),by=H-3,cx=2+px*0.58,r=px*0.32,pts=[];
  S.layer({ramps:[RAMP_KRAB],R:1}).poly([[2,by-px*0.05],[cx-r*1.3,by-px*0.07],[cx-r*1.3,by-px*0.03],[2,by-px*0.04]],false);
@@ -1056,7 +1058,8 @@ function updAI(dt){updSchools(dt);
 
 /* ---------- render ---------- */
 const bgImg=ctx.createImageData(W,H),bg32=new Uint32Array(bgImg.data.buffer);
-const fg=document.createElement('canvas');fg.width=W;fg.height=H;const fgx=fg.getContext('2d');fgx.imageSmoothingEnabled=false;
+const fg=document.createElement('canvas');fg.width=W;fg.height=H;let fgx=fg.getContext('2d');fgx.imageSmoothingEnabled=false;
+const dc=document.createElement('canvas');dc.width=W;dc.height=H;const dcx=dc.getContext('2d');dcx.imageSmoothingEnabled=false;  // aparte laag voor bodemobjecten
 const mk2=document.createElement('canvas');mk2.width=W;mk2.height=H;const mkx=mk2.getContext('2d');
 const P32=(r,g,b)=>(255<<24)|(cl(b|0,0,255)<<16)|(cl(g|0,0,255)<<8)|cl(r|0,0,255);
 const bgCv=document.createElement('canvas');bgCv.width=W;bgCv.height=H;const bgx=bgCv.getContext('2d');let bgKey='';
@@ -1101,7 +1104,10 @@ function drawEnts(){const ppm=W/viewW,ppmT=W/VIEWS[zoomLv],scl=ppm/ppmT;fgx.clea
     if(c){const k=sz/bb,w=Math.round(c.width*k),h=Math.round(c.height*k);if(sub===2&&f.dir<0){fgx.save();fgx.translate(x,0);fgx.scale(-1,1);fgx.drawImage(c,-Math.round(w/2),y-h+Math.round(3*k),w,h);fgx.restore();}else fgx.drawImage(c,x-Math.round(w/2),y-h+Math.round(3*k),w,h);}}}}
  for(const e of ents){if(e.ai!=='ptero'||(e.mode!=='aim'&&e.mode!=='dive')||e.y>0)continue;const sxw=e.tgt&&e.tgt.alive?e.tgt.x*0.6+e.x*0.4:e.x,x=W/2+(sxw-camX)*ppm,y=H/2+(0-camY)*ppm,w=len(e)*ppm*0.7,a=e.mode==='dive'?0.4:Math.min(0.35,e.mt*0.4);if(x<-w||x>W+w)continue;
   const gr2=fgx.createRadialGradient(x,y+w*0.12,1,x,y+w*0.12,w*0.55);gr2.addColorStop(0,`rgba(0,8,16,${a})`);gr2.addColorStop(1,'rgba(0,8,16,0)');fgx.fillStyle=gr2;fgx.fillRect(x-w,y,w*2,w*0.6);}
- drawDeco(sx,sy,ppm,ppmT);drawDrift(sx,sy,ppm);drawJellies(sx,sy,ppm,ppmT);drawCarc(sx,sy,ppm,ppmT);
+ {const keep=fgx;dcx.clearRect(0,0,W,H);fgx=dcx;try{drawDeco(sx,sy,ppm,ppmT);}finally{fgx=keep;}
+  for(let x=0;x<W;x++){const yb=Math.round(sy(bed(camX+(x+0.5-W/2)/ppm)))+1;if(yb<H)dcx.clearRect(x,Math.max(0,yb),1,H-Math.max(0,yb));}  // wat onder de bodemlijn valt, wegknippen
+  fgx.drawImage(dc,0,0);}
+ drawDrift(sx,sy,ppm);drawJellies(sx,sy,ppm,ppmT);drawCarc(sx,sy,ppm,ppmT);
  for(const q of EGGS){const X=sx(q.x),Y=sy(q.y),Lp=Math.max(4,q.s*ppm),wd=Math.max(3,Lp*0.42);if(X<-Lp||X>W+Lp||Y<-Lp||Y>H+Lp)continue;if(q.sp==='ammo'||q.sp==='coro'){const r=Math.max(1,Math.round(0.01*ppm));for(let k=0;k<7;k++){fgx.fillStyle=k%2?'#e8dcc0':'#cfc2a0';fgx.fillRect(Math.round(X+(h2(k,1)-0.5)*r*8),Math.round(Y-h2(k,2)*r*4-r),r*2,r*2);}continue;}if(q.sp==='croc'){const r=Math.max(2,Math.round(0.035*ppm));fgx.fillStyle='#e8e2d0';fgx.beginPath();fgx.ellipse(X,Y-r*0.7,r*0.75,r,0,0,7);fgx.fill();fgx.fillStyle='#fffaf0';fgx.fillRect(Math.round(X-r*0.3),Math.round(Y-r*1.2),Math.max(1,r>>1),Math.max(1,r>>1));continue;}const wob=Math.sin(T*2+q.v*9)*(q.t<10?1:0);
   for(let k=0;k<Lp;k++){const t=k/Lp,w=wd*Math.sin(Math.PI*Math.min(1,t*1.15)),x=Math.round(X-Lp*0.5+k+wob),y0=Math.round(Y-w/2-Lp*0.1);fgx.fillStyle='#5a4024';fgx.fillRect(x,y0,1,Math.max(1,Math.round(w)));fgx.fillStyle='#2a1c10';fgx.fillRect(x,y0+Math.max(1,Math.round(w))-1,1,1);if((k%Math.max(2,Math.round(wd*0.6)))===0){fgx.fillStyle='#b08a54';fgx.fillRect(x,y0,1,Math.max(1,Math.round(w)));}}
   fgx.fillStyle='#2a1c10';fgx.fillRect(Math.round(X+Lp*0.5),Math.round(Y-Lp*0.1),Math.max(1,Math.round(Lp*0.25)),1);}
