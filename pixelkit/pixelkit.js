@@ -37,6 +37,8 @@ function img(o2,W,H){
   canvas(){const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').putImageData(new ImageData(o2,W,H),0,0);return c;}};
 }
 // Kleurreeks als CSS-kleuren (voor fillStyle). stops = donker -> licht.
+/* palet({naam:'#hex',...}): losse kleuren met een naam (oog, bek, lijn). Zo staan alle kleuren van een dier op één plek. */
+function palet(o){return Object.freeze(o);}
 function kleuren(stops){return ramp(stops,stops.length).map(c=>'rgb('+c.join(',')+')');}
 // Ellips in harde pixels, rij voor rij. o.half: alleen bovenhelft; o.minY/o.maxY: afknippen.
 function pxEll(g,cx,cy,rx,ry,style,o={}){if(rx<0.5||ry<0.5)return;g.fillStyle=style;const y0=Math.max(Math.floor(cy-ry),o.minY??-1e9),y1=Math.min(o.half?Math.floor(cy):Math.ceil(cy+ry),o.maxY??1e9);
@@ -101,5 +103,5 @@ function eye(img,cx,cy,r,iris,pup){ // r in px
 }
 function line(img,pts,c,a){for(let i=0;i<pts.length-1;i++){const p=pts[i],q=pts[i+1],n=Math.max(1,Math.ceil(Math.hypot(q[0]-p[0],q[1]-p[1])));for(let s=0;s<n;s++){const t=s/n;img.put(p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t,c,a);}}}
 function darken(img,x,y,f){const g=img.get(x,y);if(!g[3])return;img.put(x,y,[g[0]*f,g[1]*f,g[2]*f]);}
-window.Pixelkit={STIJL,rand,licht,img,kleuren,pxEll,pxRing,pxSoft,BAY,hx,cl,h2,ramp,cr,Sprite,eye,line,darken};
+window.Pixelkit={STIJL,rand,licht,img,kleuren,palet,pxEll,pxRing,pxSoft,BAY,hx,cl,h2,ramp,cr,Sprite,eye,line,darken};
 })();

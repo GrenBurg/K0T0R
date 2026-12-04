@@ -27,8 +27,13 @@ het palet en eventueel de pixelgrootte. De regels komen uit wat in Jura al goed 
 7. **Kleuren alleen uit kleurreeksen.** Een kleurreeks (`ramp([...], n)`) loopt van donker naar
    licht. Elk dier heeft eigen reeksen per lichaamsdeel. Decoratie gebruikt de gedeelde
    reeksen van het spel (zand, steen, plant, hout). Gebruik geen losse hex-kleuren in art.
+   Kleine losse kleuren (oog, bek, lijntjes, voer) krijgen een naam in een palet:
+   `palet({iris:'#c8d4c8', pupil:'#060a0c'})`. In Jura staan die per dier in `DET`
+   (zij- en vooraanzicht delen ze) en voor kleine wereld-dingen in `KL_KLEIN`.
 8. **Uitzonderingen** zijn alleen glans in het oog, de interface (HUD, menu's, tekst) en
    effecten waar dat bewust zo is. Zet op zo'n regel het commentaar `pixelkit:ok`.
+   Is een hele functie interface (HUD, menu, kaartjes), zet dan `pixelkit:ui` op de regel
+   met `function`.
 
 ## Animatie
 
@@ -50,4 +55,4 @@ het palet en eventueel de pixelgrootte. De regels komen uit wat in Jura al goed 
 
 | Spel | Gebruikt pixelkit | Nog af te werken |
 |---|---|---|
-| Jura | renderer, ammonieten, stammen, bodemleven, decoratie (licht rechtsboven, eieren, oesters, inkt, schaduw in harde pixels) | losse kleuren in dierenkleuren, HUD-effecten en kaartjes |
+| Jura | alles: dieren, stammen, bodemleven, decoratie, lichtvlekken, kleuren in reeksen en paletten | — (controle vindt niets) |

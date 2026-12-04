@@ -6,7 +6,8 @@
      - losse hex-kleuren buiten ramp([...]) of een palet
      - een eigen lichtrichting naast Pixelkit.STIJL.licht
      - imageSmoothingEnabled = true
-   Een regel die bewust afwijkt (bijv. menu of HUD) krijgt het commentaar  pixelkit:ok  en wordt overgeslagen. */
+   Een regel die bewust afwijkt krijgt het commentaar  pixelkit:ok  en wordt overgeslagen.
+   Een hele functie die interface is (HUD, menu, kaartjes) krijgt  pixelkit:ui  op de regel met 'function'. */
 import { readFileSync } from 'node:fs';
 
 const file = process.argv[2];
@@ -20,18 +21,21 @@ const CHECKS = [
   { id: 'kleur', naam: 'losse kleur buiten een kleurreeks', re: /#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b(?![0-9a-fA-F])/g },
 ];
 
-// Delen van een regel die wél mogen: kleuren binnen ramp([...]) en kleuren([...]).
-const stripAllowed = s => s.replace(/(ramp|kleuren)\(\[[^\]]*\]/g, '$1([])');
+// Delen van een regel die wél mogen: kleuren binnen ramp([...]), kleuren([...]) en palet({...}),
+// en de tekstkleur van meldingen (say/txt): dat is interface.
+const stripAllowed = s => s.replace(/(ramp|kleuren)\(\[[^\]]*\]/g, '$1([])')
+  .replace(/palet\(\{[^}]*\}/g, 'palet({}')
+  .replace(/\b(say|txt)\(([^()]|\([^()]*\))*?'#[0-9a-fA-F]{3,6}'/g, '$1(');
 
-let fn = '(bovenaan)', inStyle = false;
+let fn = '(bovenaan)', inStyle = false, ui = false;
 const found = {};
 lines.forEach((raw, i) => {
   if (/<style>/.test(raw)) inStyle = true;
   if (/<\/style>/.test(raw)) { inStyle = false; return; }
   if (inStyle) return;                       // CSS van de pagina telt niet mee
   const m = raw.match(/function\s+([A-Za-z0-9_$]+)\s*\(/g);
-  if (m) fn = m[m.length - 1].replace(/function\s+|\s*\(/g, '');
-  if (/pixelkit:ok/.test(raw)) return;
+  if (m) { fn = m[m.length - 1].replace(/function\s+|\s*\(/g, ''); ui = /pixelkit:ui/.test(raw); }
+  if (ui || /pixelkit:ok/.test(raw)) return;   // pixelkit:ui op de functieregel = hele functie is interface
   const line = stripAllowed(raw);
   for (const c of CHECKS) {
     const hits = line.match(c.re);
