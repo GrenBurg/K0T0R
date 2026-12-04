@@ -1104,6 +1104,7 @@ function updAI(dt){updSchools(dt);
  schools=schools.filter(s=>!s.kids||ents.some(e=>e.school===s));
  if(player)updFood(dt);
  if(player&&(state==='play'||state==='swap')){let lv=zoomFor(state==='swap'&&deathInfo&&deathInfo.next?deathInfo.next:player);if(zoomOverride>=0)lv=zoomOverride;if(lv!==zoomLv)zoomLv=lv;}
+ if(state==='title'||state==='choose')zoomLv=1;  // titel/keuze: rustig overzicht, niet heel dichtbij
  const tw=VIEWS[zoomLv];viewW=Math.exp(Math.log(viewW)+(Math.log(tw)-Math.log(viewW))*Math.min(1,dt*2.2));if(Math.abs(viewW-tw)/tw<0.004)viewW=tw;
  const fo=(state==='swap'&&deathInfo&&deathInfo.next)?deathInfo.next:player;const vh=viewW*H/W,fx=fo?fo.x:150,py0=fo?fo.y:10,fy=py0<vh*0.75?Math.min(py0,Math.max(vh*0.22,py0-vh*0.3)):py0;
  camX+=(fx-camX)*Math.min(1,dt*4);camY+=(fy-camY)*Math.min(1,dt*4);
@@ -1230,8 +1231,8 @@ function drawHUD(){if(!player)return;const p=player,S=SPEC[p.sp];  // pixelkit:u
  if(!isTouch)txt('zoom '+['klein','middel','groot'][zoomLv]+(zoomOverride>=0?' (z)':''),W-12,H-16,'#6f93a3',2,'right');
  drawMsgs();
  if(S.air&&p.air<Math.max(10,airMax(p)*0.12)&&p.air>0)txt('naar boven!',W/2,H-40,(T*3|0)%2?'#8ad8ff':'#ffffff',3,'center');}
-function panel(lines,y0){const h=lines.length*22+28,w=460,x=(W-w)/2;ctx.fillStyle='#04101ae6';ctx.fillRect(x,y0,w,h);ctx.strokeStyle='#5a8aa0';ctx.lineWidth=2;ctx.strokeRect(x+1,y0+1,w-2,h-2);  // pixelkit:ui
- lines.forEach((l,i)=>txt(l[0],W/2,y0+16+i*22,l[1]||'#e8f4f8',l[2]||2,'center'));}
+function panel(lines,y0){const LH=l=>(l[2]||2)>2?(l[2]||2)*7+10:22,h=lines.reduce((a,l)=>a+LH(l),0)+28,w=460,x=(W-w)/2;ctx.fillStyle='#04101ae6';ctx.fillRect(x,y0,w,h);ctx.strokeStyle='#5a8aa0';ctx.lineWidth=2;ctx.strokeRect(x+1,y0+1,w-2,h-2);  // pixelkit:ui
+ let y=y0+16;for(const l of lines){txt(l[0],W/2,y,l[1]||'#e8f4f8',l[2]||2,'center');y+=LH(l);}}
 const ICON={};
 function icon(sp){if(!ICON[sp])ICON[sp]=SPEC[sp].draw(sp==='ammo'?78:sp==='coro'?84:sp==='croc'?190:sp==='squal'?170:sp==='temno'?184:sp==='plesio'?176:sp==='protospinax'?180:sp==='dap'?110:sp==='belem'?150:168,0,0.6).canvas();return ICON[sp];}
 function drawChoose(){ctx.fillStyle='#020a12b0';ctx.fillRect(0,0,W,H);txt('kies je soort',W/2,10,'#ffe58a',3,'center');  // pixelkit:ui
@@ -1257,7 +1258,8 @@ function render(){paintSky();drawBG();drawBgDecor();drawCaustics();drawEnts();dr
 /* ---------- loop ---------- */
 newGame('lepto');state='title';
 let last=performance.now();
-function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;update(dt);render();try{musicTick();}catch(e){}requestAnimationFrame(loop);}
+function loop(now){const dt=Math.max(0,Math.min(0.05,(now-last)/1000));last=now;  // nooit negatief: anders raken dieren hun plek kwijt
+update(dt);render();try{musicTick();}catch(e){}requestAnimationFrame(loop);}
 requestAnimationFrame(loop);
 window.__sprites={SPEC,STJ};
 window.__dbg={set dayT(v){dayT=v},get eggs(){return EGGS},bed,get cam(){return [camX,camY,viewW]},get deco(){return DECO},get player(){return player},get ents(){return ents},get state(){return state},set zoom(v){zoomOverride=v},start(sp){newGame(sp);state='play';},get food(){return food}};
