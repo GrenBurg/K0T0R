@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pixelkit — preview</title>
+<style>
+body{margin:0;background:#10141a;color:#e6edf3;font:14px/1.4 system-ui,sans-serif}
+header{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:10px 16px;background:#161b22;border-bottom:1px solid #30363d}
+header h1{font-size:16px;margin:0 8px 0 0}
+label{display:flex;gap:6px;align-items:center}
+select,input{font:inherit}
+#info{color:#8b949e}
+table{border-collapse:collapse;margin:12px 16px}
+th{text-align:left;font-weight:600;padding:6px 12px 6px 0;vertical-align:middle;white-space:nowrap}
+th small{display:block;font-weight:400;color:#8b949e}
+td{padding:6px 10px;vertical-align:middle}
+thead th{color:#8b949e;font-weight:400}
+canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
+iframe{position:absolute;width:640px;height:360px;left:-9999px;top:0;border:0}
+</style>
+</head>
+<body>
+<header>
+ <h1>Pixelkit preview</h1>
+ <label>Spel <select id="spel"><option value="jura">Jura</option></select></label>
+ <label>Lengte <input id="len" type="range" min="16" max="240" value="90"><span id="lenV"></span> px</label>
+ <label>Vergroting <select id="zoom"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
+ <label>Achtergrond <select id="bg"><option value="#1d4a5e">zee</option><option value="#4a5a3a">ondiep</option><option value="#02101c">diep</option><option value="#ffffff">wit</option></select></label>
+ <label><input id="anim" type="checkbox" checked> zwemmen</label>
+ <span id="info">laden…</span>
+</header>
+<main id="main"></main>
+<iframe id="spelFrame" title="spel (verborgen, levert de sprites)"></iframe>
+<script>
+'use strict';
+/* De preview laadt het spel onzichtbaar en leest daaruit window.__sprites = {SPEC, STJ}.
+   Werkt via een webserver (GitHub Pages of lokaal), niet via file://. */
+const $=id=>document.getElementById(id);
+const params=new URLSearchParams(location.search);
+const STN=['jong','tiener','volwassen'];
+let SPEC=null,STJ=null,frame=0,cells=[];
+
+function load(){
+ const spel=params.get('spel')||$('spel').value;$('spel').value=spel;
+ $('spelFrame').src='../spellen/'+spel+'/index.html';
+ $('spelFrame').onload=()=>{
+  const w=$('spelFrame').contentWindow;let tries=0;
+  const wait=()=>{let s=null;try{s=w.__sprites;}catch(e){$('info').textContent='Kan het spel niet lezen. Open deze pagina via een webserver, niet als los bestand.';return;}
+   if(s){SPEC=s.SPEC;STJ=s.STJ;build();}else if(++tries<50)setTimeout(wait,100);else $('info').textContent='Dit spel levert nog geen window.__sprites.';};
+  wait();};
+}
+function build(){
+ const L=+$('len').value,Z=+$('zoom').value;$('lenV').textContent=L;
+ const keys=Object.keys(SPEC);
+ const t=document.createElement('table');
+ t.innerHTML='<thead><tr><th></th>'+STN.map(s=>'<th>'+s+'</th>').join('')+'<th>volwassen, zwemmend</th></tr></thead>';
+ const tb=document.createElement('tbody');cells=[];
+ for(const k of keys){
+  const tr=document.createElement('tr');
+  tr.innerHTML='<th>'+(SPEC[k].naam||k)+'<small>'+k+'</small></th>';
+  for(const st of [0,1,2,'anim']){
+   const td=document.createElement('td'),c=document.createElement('canvas');td.appendChild(c);tr.appendChild(td);
+   cells.push({c,k,st:st==='anim'?2:st,anim:st==='anim'});}
+  tb.appendChild(tr);}
+ t.appendChild(tb);$('main').replaceChildren(t);
+ draw(true);
+ $('info').textContent=keys.length+' dieren · '+L+' px lang';
+}
+const cache=new Map();
+function spr(k,st,L,f){const key=k+'|'+st+'|'+L+'|'+f;let v=cache.get(key);if(!v){v=SPEC[k].draw(L,STJ[st],f/8*Math.PI*2).canvas();cache.set(key,v);}return v;}
+function draw(all){
+ const L=+$('len').value,Z=+$('zoom').value,bg=$('bg').value;
+ for(const cell of cells){if(!all&&!cell.anim)continue;
+  let s;try{s=spr(cell.k,cell.st,L,cell.anim?frame:0);}catch(e){continue;}
+  const c=cell.c;if(c.width!==s.width*Z||c.height!==s.height*Z){c.width=s.width*Z;c.height=s.height*Z;}
+  const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.fillStyle=bg;g.fillRect(0,0,c.width,c.height);g.drawImage(s,0,0,c.width,c.height);}
+}
+setInterval(()=>{if(!SPEC||!$('anim').checked)return;frame=(frame+1)%8;draw(false);},140);
+$('len').oninput=()=>{if(SPEC)build();};
+for(const id of ['zoom','bg'])$(id).onchange=()=>draw(true);
+$('spel').onchange=()=>{params.set('spel',$('spel').value);history.replaceState(null,'','?'+params);cache.clear();load();};
+load();
+</script>
+</body>
+</html>

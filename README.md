@@ -33,3 +33,10 @@ Lettertype: Press Start 2P (SIL Open Font License, zie `assets/pixel-font/OFL.tx
 
 Op telefoon en tablet staat naast de terugknop een knop "volledig scherm"
 (niet op de iPhone, die ondersteunt dat niet voor websites).
+
+## Pixelkit
+
+Gedeelde pixel-renderer en stijlregels voor de game-art: zie `pixelkit/STYLE.md`.
+- `pixelkit/pixelkit.js`: de renderer (in een spel: `<script src="../../pixelkit/pixelkit.js"></script>`)
+- `pixelkit/preview.html?spel=jura`: alle sprites naast elkaar
+- `node pixelkit/controle.mjs spellen/jura/index.html`: stijlcontrole
