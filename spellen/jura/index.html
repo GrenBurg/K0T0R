@@ -563,7 +563,7 @@ function newGame(sp){worldReset();INK=[];SNAP=null;dayT=40;cardQ=[];cardOn=null;
   if(s==='steno'||s==='belem'||s==='pachy'||s==='dap'||s==='ammo'){const mx={steno:3,belem:4,pachy:1,dap:3,ammo:4}[s];if(lead&&n<mx&&lead.alive&&(s!=='dap'||e.st===lead.st)){e.leader=lead;e.x=cl(lead.x-lead.dir*(1+Math.random()*2)*len(lead),3,WORLD.w-3);e.y=Math.min(lead.y+(Math.random()-0.5)*len(lead),bed(e.x)-1);n++;}else{lead=e;n=0;}}}}
  camX=player.x;camY=player.y;zoomLv=zoomFor(player);viewW=VIEWS[zoomLv];lastCam=[camX,camY];}
 function spawnSchool(x,y,kids){const s={tx:x,ty:y,t:0,kids:!!kids};schools.push(s);
- if(!kids)for(let i=0;i<14;i++){const e=mkEnt('lepto',Math.random()<0.2?1:2,x+(Math.random()-0.5)*2,y+(Math.random()-0.5)*1.2,'school');e.school=s;ents.push(e);}return s;}
+ if(!kids){const N=20+Math.floor(Math.random()*15);for(let i=0;i<N;i++){const e=mkEnt('lepto',Math.random()<0.2?1:2,x+(Math.random()-0.5)*2,y+(Math.random()-0.5)*1.2,'school');e.school=s;ents.push(e);}}return s;}  // 20-34 visjes per school
 function respawn(e,init){const side=Math.random()<0.5?-1:1,off=Math.max(30,viewW*0.75+len(e)+4),Zr=SPEC[e.sp].zone||[3,WORLD.w-3];
  let x=cl(player.x+side*(init?8+Math.random()*32:off+Math.random()*10),3,WORLD.w-3);if(x<Zr[0]||x>Zr[1]){const lo=Math.max(Zr[0],player.x-90),hi=Math.min(Zr[1],player.x+90);x=hi>lo?lo+Math.random()*(hi-lo):Zr[0]+Math.random()*(Zr[1]-Zr[0]);if(Math.abs(x-player.x)<viewW*0.7+len(e))x=cl(x+(x<player.x?-1:1)*(viewW+len(e)),Zr[0],Zr[1]);}e.x=x;e.y=prefY(e.sp,x);e.vx=0;e.vy=0;e.alive=true;e.tgt=null;e.cd=2+Math.random()*3;e.air=airMax(e);ents.push(e);}
 function zoomFor(p){const L=len(p);return L<=0.3?0:L<=2.0?1:2;}
@@ -945,7 +945,11 @@ function findThreat(e){let best=null,bd=1e9;for(const q of ents){if(!canEat(q,e)
   if(q.ai==='ptero')R=q.mode==='dive'?2.5:0;else if(q.buried)R=lq*0.4;else if(q===player)R=(q.abT>0&&q.sp==='coro')?lq*0.5:lq*1.5+0.5;else if(q.tgt===e)R=lq*4+2;else if(hungry(q))R=lq*1.2+0.3;else R=lq*0.5;
   if(d<R&&d<bd){bd=d;best=q;}}return best;}
 function updSchoolFish(e,dt){const s=e.school,L=len(e),base=SPEC.lepto.spd[e.st]*0.42;let fx=0,fy=0;
- if(s.follow===player&&player.abT>0&&player.sp==='lepto'){if(e.ang===undefined)e.ang=Math.random()*6.28;e.ang+=dt*2.2;const R=len(player)*(2+(e.ang*7%1)*2.5),tx=player.x+Math.cos(e.ang)*R,ty=player.y+Math.sin(e.ang)*R*0.6;steer(e,tx,ty,SPEC.lepto.spd[e.st]*1.6,6,dt);faceV(e,0.02);return;}
+ if(s.follow===player&&player.abT>0&&player.sp==='lepto'){  // visbal: elke vis een vaste plek in een strakke bol om de speler
+  if(e.bo===undefined){const a=Math.random()*6.283,r=Math.sqrt(Math.random());e.bo=[Math.cos(a)*r,Math.sin(a)*r];}
+  if(!s.ballN||T>s.ballT){s.ballN=ents.filter(q=>q.alive&&q.school===s).length;s.ballT=T+1;}
+  const Lp=len(player),R=Lp*(0.7+0.32*Math.sqrt(s.ballN)),tx=player.x+player.vx*0.15+e.bo[0]*R,ty=player.y+player.vy*0.15+e.bo[1]*R*0.75;
+  const dd=Math.hypot(tx-e.x,ty-e.y);steer(e,tx,ty,Math.min(SPEC.lepto.spd[e.st]*2,dd*4+Math.hypot(player.vx,player.vy)),9,dt);if(Math.hypot(tx-e.x,ty-e.y)<Lp*0.8){e.vx+=(player.vx-e.vx)*Math.min(1,dt*6);e.vy+=(player.vy-e.vy)*Math.min(1,dt*6);if(Math.abs(player.vx)>0.05)e.dir=player.vx>0?1:-1;}faceV(e,0.02);return;}
  const fl=findThreat(e);if(fl){const dx=e.x-fl.x,dy=e.y-fl.y,d=Math.hypot(dx,dy)||1;fx+=dx/d*3;fy+=dy/d*3;}
  let cx=0,cy=0,ax=0,ay=0,n=0;for(const q of ents){if(q===e||!q.alive||q.school!==s)continue;const dx=q.x-e.x,dy=q.y-e.y,d=Math.hypot(dx,dy);if(d>L*12)continue;n++;cx+=dx;cy+=dy;ax+=q.vx;ay+=q.vy;if(d<L*1.6){fx-=dx/(d+0.01)*1.2;fy-=dy/(d+0.01)*1.2;}}
  if(n){fx+=cx/n*0.9/L*0.15;fy+=cy/n*0.9/L*0.15;fx+=ax/n*0.6;fy+=ay/n*0.6;}
