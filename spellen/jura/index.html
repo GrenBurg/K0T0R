@@ -627,6 +627,7 @@ function genDeco(){DECO=[];DRIFT=[];let seed=7;const R=()=>{seed=(seed*16807)%21
  for(let x=152;x<382;x+=22+R()*14){const b=bed(x);DECO.push({t:'rock',x,y:b,s:0.9+R()*0.6,v:R()});DECO.push({t:'sponge',x:x+0.55,y:bed(x+0.55),s:0.3,v:R(),hp:5,max:5});DECO.push({t:'station',x:x+0.25,y:b-0.3,s:0.6,v:R()});}
  for(let i=0;i<8;i++){const x=260+R()*250,L=3+R()*4,st=[];const n=2+Math.floor(R()*5);for(let k=0;k<n;k++)st.push({dx:(R()-0.5)*L*0.85,l:1.2+R()*3.2,v:R()});DRIFT.push({x,L,st,v:R(),ph:R()*6});}
  for(let x=150;x<505;){x+=18+R()*30;const L=2.5+R()*4.5;DECO.push({t:'sunk',x,y:bed(x),L,v:R()});}  // gezonken stammen
+ for(let x=40;x<515;){const deep=x>410,rf=reefF(x);x+=deep?2+R()*5:0.5+R()*(2.5-1.5*rf);if(R()<(deep?0.5:0.55+0.35*rf))DECO.push({t:'shells',x,y:bed(x),s:0.2+R()*(deep?0.4:0.6),v:R(),deep});}  // schelpenbedden en -gruis
  genWorldDeco(R);DECO.sort((a,b)=>a.x-b.x);algRecalc();}
 function algRecalc(){ALGH.fill(1e9);for(const d of DECO)if(d.t==='alga'||d.t==='chara'){const i=Math.floor(d.x);ALGH[i]=Math.min(ALGH[i],d.y-d.s*(0.4+0.6*d.hp/d.max));}}
 function inCover(e){if(e.fgHide||inAlgae(e)||inCave(e))return true;for(const d of DRIFT){if(Math.abs(e.x-d.x)>d.L)continue;for(const s of d.st)if(Math.abs(e.x-(d.x+s.dx))<0.6+len(e)*0.3&&e.y<s.l+0.4)return true;}return false;}
@@ -645,6 +646,7 @@ function bakeSponge(px,v,f){return bakeX('S',v.toFixed(2)+'_'+f,0,px,()=>{const 
 function drawDeco(sx,sy,ppm,ppmT){const x0=camX-viewW*0.6-3,x1=camX+viewW*0.6+3,vh=viewW*H/W;
  const scl=ppm/ppmT;
  for(const d of DECO){if(d.x<x0)continue;if(d.x>x1)break;const X=sx(d.x),Y=sy(d.y);if(Y<-20)continue;if(WDECO[d.t]){drawWDeco(d,X,Y,ppm,ppmT,scl);continue;}
+  if(d.t==='shells'){const px=Math.round(d.s*ppmT);if(px<6)continue;const b=Math.min(px,360),c=bakeX('B',d.v.toFixed(2)+(d.deep?'d':''),0,b,()=>shellBed(b,d.v,d.deep));if(c)sprAt(c,X,Y,px,b,scl);continue;}
   if(d.t==='sunk'){const lp=Math.round(d.L*ppmT);if(lp<8)continue;const b=Math.min(lp,1600),thb=Math.max(3,Math.round(b*0.42/d.L)),k=scl*lp/b,tilt=cl((bed(d.x+d.L/2)-bed(d.x-d.L/2))/d.L,-0.35,0.35);
    const c=bakeX('Z',d.v.toFixed(2),0,b,()=>{const o=logSprite(b,thb,d.v,{sunk:true,tilt});const cv=o.im.canvas();cv._o=o;return cv;});if(!c)continue;
    const w=Math.round(c.width*k),h=Math.round(c.height*k);fgx.drawImage(c,Math.round(X-w/2),Math.round(Y-(c._o.cy+thb*0.25)*k),w,h);continue;}
@@ -669,8 +671,10 @@ function drawVeg(d,X,Y,ppm){const s=d.s*ppm,w=Math.max(1,Math.round(0.018*ppm));
   for(let b=0;b<5;b++){const a=-Math.PI/2+(b-2)*0.32+sw*0.08,l=s*(0.6+0.4*h2(b,Math.round(d.v*70))),ex=X+Math.cos(a)*l,ey=Y+Math.sin(a)*l;pxLine(X,Y,ex,ey,w,pal[0]);
    for(let c=1;c<=2;c++){const t=0.35+c*0.25,bx=X+Math.cos(a)*l*t,by=Y+Math.sin(a)*l*t,a2=a+(c%2?0.6:-0.6);pxLine(bx,by,bx+Math.cos(a2)*l*0.35,by+Math.sin(a2)*l*0.35,Math.max(1,w>>1)||1,pal[1]);}
    fgx.fillStyle=pal[2];fgx.fillRect(Math.round(ex-w),Math.round(ey-w),w*2,w*2);}}
- else if(d.t==='crin'){const tx=X+sw*0.05*ppm,ty=Y-s;pxLine(X,Y,tx,ty,Math.max(1,Math.round(0.012*ppm)),'#7a6a5a');if(ppm>60)for(let k=1;k<6;k++){const t=k/6;fgx.fillStyle='#8a7a68';fgx.fillRect(Math.round(X+(tx-X)*t)-1,Math.round(Y+(ty-Y)*t),3,1);}
-  const ar=Math.max(3,0.12*ppm);for(let a=0;a<9;a++){const an=-Math.PI/2+(a-4)*0.26+Math.sin(T*1.3+a+d.v*5)*0.06;pxLine(tx,ty,tx+Math.cos(an)*ar,ty+Math.sin(an)*ar*1.1,Math.max(1,w>>1)||1,a%2?'#c89a9a':'#9a6a7a');}}
+ else if(d.t==='crin'){const tx=Math.round(X+sw*0.05*ppm),ty=Math.round(Y-s),sw2=Math.max(1,Math.round(0.012*ppm)),n=Math.max(2,Math.ceil(s/sw2));
+  for(let i=0;i<n;i++){const t=i/n,c=RAMP_STEEL[(Math.floor(i/3)%2)?2:1];fgx.fillStyle='rgb('+c.join(',')+')';fgx.fillRect(Math.round(X+(tx-X)*t*t),Math.round(Y-s*t),sw2,sw2);}  // steel
+  const cp=Math.max(4,Math.round(0.16*ppm)),cb=Math.min(cp,140),f=Math.floor((T*0.8+d.v*4)%4),C=bakeX('C',f,0,cb,()=>crownSprite(cb,f).canvas());
+  if(C){const k=cp/cb,w=Math.round(C.width*k),h=Math.round(C.height*k);fgx.save();fgx.translate(0,ty);fgx.scale(1,-1);fgx.drawImage(C,tx+Math.round(sw2/2-w/2),-Math.round(2*k),w,h);fgx.restore();}}  // kroon naar boven
  else if(d.t==='oyster'){const n=3+Math.floor(d.v*4),r=Math.max(2,0.03*ppm);for(let k=0;k<n;k++){const ox=(h2(k,7)-0.5)*d.s*ppm,oy=-h2(k,3)*r*0.6;fgx.fillStyle='#8a8478';fgx.beginPath();fgx.ellipse(X+ox,Y+oy-r*0.4,r,r*0.6,0,0,7);fgx.fill();fgx.fillStyle='#c8c0ae';fgx.fillRect(Math.round(X+ox-r*0.5),Math.round(Y+oy-r*0.8),Math.max(1,Math.round(r)),Math.max(1,Math.round(r*0.25)));fgx.fillStyle='#3a362e';fgx.fillRect(Math.round(X+ox-r),Math.round(Y+oy-r*0.4),Math.max(1,Math.round(r*2)),1);}}
  else if(d.t==='tree'){if(d.k===2){const th=s*0.35;pxLine(X,Y,X,Y-th,Math.max(2,0.12*ppm),'#5a4026');for(let f=0;f<9;f++){const a=-Math.PI/2+(f-4)*0.33+sw*0.03,l=s*0.45;for(let t=0;t<1;t+=0.06){const px=X+Math.cos(a)*l*t,py=Y-th+Math.sin(a)*l*t+t*t*l*0.25;fgx.fillStyle=t>0.6?'#6a8a3a':'#4a6a2a';fgx.fillRect(Math.round(px),Math.round(py),w,w);if(ppm>40&&Math.floor(t*30)%2){fgx.fillRect(Math.round(px-w),Math.round(py+w),w,w);}}}}
   else{pxLine(X,Y,X,Y-s,Math.max(2,0.1*ppm),'#4a3420');const tiers=7;for(let k=0;k<tiers;k++){const t=0.25+k/tiers*0.75,yy=Y-s*t,wd2=s*0.32*(1-t*0.8)+0.05*ppm;for(let xx=-wd2;xx<=wd2;xx+=w){const droop=Math.abs(xx)/wd2*0.06*ppm;fgx.fillStyle=(Math.floor(xx/w)+k)%3?'#2e4a24':'#3e5e2c';fgx.fillRect(Math.round(X+xx+sw*t*0.02*ppm),Math.round(yy+droop),w,Math.max(w,Math.round(0.03*ppm)));}}}}}
@@ -711,6 +715,31 @@ function crownSprite(px,f){const W=Math.ceil(px*1.5)+4,H=Math.ceil(px*1.15)+4,cx
    pts.push([x-Math.sin(cu)*w,y+Math.cos(cu)*w]);back.push([x+Math.sin(cu)*w,y-Math.cos(cu)*w]);}
   S.layer({ramps:[RAMP_KROON],R:Math.max(1,aw),sep:a%2,ipat:px>18?(x,y)=>((x+y)%3===0?-1:0):null}).poly([...pts,...back.reverse()],false);}
  return S.render();}
+/* ---------- bodemleven (pixelkit) ---------- */
+const RAMP_KAM=ramp(['#3a1410','#7a3024','#b85840','#e08a6a','#f8bea0'],6),
+ RAMP_BELEM=ramp(['#2a180a','#5a3416','#8e5a28','#c08a48','#e8c080'],6),
+ RAMP_AMMS=ramp(['#2a1e14','#5a4430','#8a6e4c','#b49870','#d8c094'],6),
+ RAMP_KRAB=ramp(['#14120a','#2a2616','#46402a','#665c3e','#8a7e5a','#ac9e76'],7),
+ RAMP_WORM=ramp(['#4a1a22','#8a3a44','#c06a6a','#e8a0a0'],4);
+// losse schelp op een Sprite-laag; kind: kam, oester, belem, ammo
+function shellLayer(S,kind,x,y,r,v){
+ if(kind==='kam'){const pts=[];for(let i=0;i<=10;i++){const a=Math.PI*(1.12+0.76*i/10);pts.push([x+Math.cos(a)*r,y+Math.sin(a)*r*0.95]);}pts.push([x+r*0.35,y+r*0.05],[x+r*0.35,y+r*0.2],[x-r*0.35,y+r*0.2],[x-r*0.35,y+r*0.05]);
+  S.layer({ramps:[RAMP_KAM],R:Math.max(1,r*0.45),spec:0.2,sep:1,rays:r>3?[x,y+r*0.1,4.5]:null}).poly(pts,false);}
+ else if(kind==='oester')S.layer({ramps:[RAMP_OESTER],R:Math.max(1,r*0.5),sep:1,ipat:(px,py)=>Math.sin(Math.hypot(px-x,(py-y)*1.6)*1.8)>0.7?-1:0}).ell(x,y,r,r*0.62);
+ else if(kind==='belem'){const a=(v-0.5)*0.5,ca=Math.cos(a),sa=Math.sin(a),l=r*1.05,w=Math.max(0.8,r*0.2);S.layer({ramps:[RAMP_BELEM],R:Math.max(1,w),spec:0.35,sep:1}).poly([[x-ca*l-sa*w,y-sa*l+ca*w],[x+ca*l*0.7-sa*w,y+sa*l*0.7+ca*w],[x+ca*l,y+sa*l],[x+ca*l*0.7+sa*w,y+sa*l*0.7-ca*w],[x-ca*l+sa*w,y-sa*l-ca*w]],false);}
+ else S.layer({ramps:[RAMP_AMMS],R:Math.max(1,r*0.5),spec:0.2,sep:1,ipat:(px,py)=>{const dx=px+0.5-x,dy=py+0.5-y;return Math.sin(Math.atan2(dy,dx)+Math.hypot(dx,dy)*2.6/Math.max(1,r*0.3))>0.6?-1:0;}}).ell(x,y,r,r);}
+// een bedje schelpen of schelpengruis; deep: alleen dode belemnieten en ammonietschelpen
+function shellBed(px,v,deep){const W=px+4,H=Math.max(6,Math.round(px*0.35))+4,S=Sprite(W,H),n=Math.max(2,Math.round(px/9));
+ for(let i=0;i<n;i++){const u=h2(i,Math.round(v*977)),r=Math.max(1.5,px*(0.04+0.05*h2(i,31))),x=2+r+u*(px-2*r),y=H-2-r*0.55-h2(i,57)*H*0.25;
+  const kind=deep?(h2(i,7)<0.6?'belem':'ammo'):(h2(i,7)<0.45?'kam':h2(i,7)<0.85?'oester':'belem');shellLayer(S,kind,x,y,r,h2(i,11));}
+ return S.render().canvas();}
+// degenkrab (Mesolimulus), kijkt naar rechts; f = pootjesfase 0/1
+function crabSprite(px,f){const W=px+4,H=Math.max(5,Math.round(px*0.5))+4,S=Sprite(W,H),by=H-3,cx=2+px*0.58,r=px*0.32,pts=[];
+ S.layer({ramps:[RAMP_KRAB],R:1}).poly([[2,by-px*0.05],[cx-r*1.3,by-px*0.07],[cx-r*1.3,by-px*0.03],[2,by-px*0.04]],false);
+ S.layer({ramps:[RAMP_KRAB],R:Math.max(1,px*0.1),sep:1}).poly([[cx-r*0.4,by],[cx-r*1.35,by-px*0.05],[cx-r*1.3,by-px*0.16],[cx-r*0.4,by-px*0.2]],false);
+ for(let i=0;i<=10;i++){const a=Math.PI*(1+i/10),fl=Math.abs(Math.cos(a))>0.8?1.08:1;pts.push([cx+Math.cos(a)*r*fl,by+Math.sin(a)*r*0.55]);}
+ S.layer({ramps:[RAMP_KRAB],R:Math.max(1,r*0.4),spec:0.4,sep:1,ipat:(x,y)=>Math.abs(x-cx)<0.7&&y<by-1?1:0}).poly(pts,false);  // platte hoefijzer-kop met middenrichel
+ const im=S.render();if(px>=12){im.put(cx-r*0.45,by-r*0.32,RAMP_KRAB[6]);im.put(cx+r*0.45,by-r*0.32,RAMP_KRAB[6]);}if(px>=8)for(let k=0;k<3;k++)im.put(cx-r*0.5+k*r*0.45+(f?1:0),by+1,RAMP_KRAB[1]);return im.canvas();}
 function drawDrift(sx,sy,ppm){const ppmT=W/VIEWS[zoomLv],scl=ppm/ppmT;
  for(const d of DRIFT){const X=sx(d.x),Lp=d.L*ppm;if(X<-Lp-50||X>W+Lp+50)continue;const bob=Math.sin(d.ph*0.9)*0.04,Y=Math.round(sy(0.06+bob));
   const lp=Math.round(d.L*ppmT),b=Math.min(lp,1600),thb=Math.max(3,Math.round(b*0.35/d.L)),k=scl*lp/b;
@@ -970,6 +999,7 @@ function updFood(dt){const vh=viewW*H/W,bx=viewW*0.85,by=vh*0.85;
   if(k==='g'&&Math.random()>0.25+0.6*ss(10,50,y))continue;
   food.push({x,y,kind:k,s:k==='p'?0.003:k==='g'?0.01:0.02,alive:true,ph:Math.random()*9,vx:0,vy:0,v:Math.random()});cnt[k]++;}}
  for(const f of food){f.ph+=dt;if(f.kind==='p'){f.x+=Math.sin(f.ph*1.3)*0.04*dt;f.y+=Math.cos(f.ph*1.7)*0.03*dt;}
+  else if(f.kind==='b'&&f.v>=0.75){f.dir=f.dir||(f.v>0.87?1:-1);const d=Math.hypot(player.x-f.x,player.y-f.y),fl=d<len(player)*2+0.15;if(fl)f.dir=f.x>player.x?1:-1;else if(Math.random()<dt*0.15)f.dir=-f.dir;f.x+=f.dir*(fl?0.12:0.03)*dt;f.y=bed(f.x)-0.012;}  // degenkrab kruipt, vlucht
   else if(f.kind==='g'){const d=Math.hypot(player.x-f.x,player.y-f.y);if(d<len(player)*1.8&&Math.random()<dt*3){const k=0.25/(d||1);f.vx=(f.x-player.x)*k*4;f.vy=(f.y-player.y)*k*4;}f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=Math.pow(0.05,dt);f.vy*=Math.pow(0.05,dt);if(f.y>bed(f.x)-0.02)f.y=bed(f.x)-0.02;}}}
 
 function update(dt){T+=dt;bakesThisFrame=0;bigBakes=0;
@@ -998,6 +1028,7 @@ function updAI(dt){updSchools(dt);
  for(const p of FX){p.t-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.k==='d')p.vy+=9.8*dt;else if(p.k==='s'){p.vy*=0.96;p.vx*=0.96;}else{p.vy-=0.4*dt;if(p.y<0)p.t=0;}}
  for(let i=EGGS.length-1;i>=0;i--){const q=EGGS[i];q.t-=dt;if(q.t<=0){EGGS.splice(i,1);const e=mkEnt(q.sp,0,q.x,q.y-0.08);e.kid=true;e.dir=Math.random()<0.5?1:-1;e.hd=e.dir>0?-0.3:Math.PI+0.3;ents.push(e);if(player&&player.alive&&q.sp===player.sp&&Math.abs(q.x-player.x)<60){say('een jong is uitgekomen!','#9fe8ff');[1046,1318].forEach((f,i)=>tone(f,0.1,'triangle',0.07,0,i*0.08));}}}
  inkTick(dt);
+ for(const e of ents){if(!e.alive||Math.abs(e.x-camX)>viewW)continue;const v=Math.hypot(e.vx||0,e.vy||0),L=len(e);if(v>0.25&&bed(e.x)-e.y<L*0.35+0.08&&Math.random()<dt*v*3)FX.push({k:'s',x:e.x+(Math.random()-0.5)*L*0.6,y:bed(e.x)-0.02,vx:(Math.random()-0.5)*0.3-(e.vx||0)*0.2,vy:-0.1-Math.random()*0.25,t:0.6+Math.random()*0.6});}  // modderwolkjes
  for(const d of DRIFT){d.spd=(0.12+0.1*d.v+curAt(d.x,0.5)*0.6);d.x+=dt*d.spd;d.ph+=dt;if(d.x>WORLD.w-4&&Math.abs(d.x-camX)>viewW)d.x=260;}  // elke stam eigen tempo, sneller in de stroming
  for(const d of DECO){if((d.t==='sponge'||d.t==='alga'||d.t==='chara')&&d.hp<d.max){d.hp=Math.min(d.max,d.hp+dt/25);if((d.t==='alga'||d.t==='chara')&&Math.random()<dt)algRecalc();}}
  if(player&&player.alive&&player.sp==='ammo'&&state==='play'){let n=ents.filter(e=>e.leader===player).length;for(const e of ents){if(n>=5)break;if(e.sp!=='ammo'||e===player||e.leader||e.kid)continue;if(Math.hypot(e.x-player.x,e.y-player.y)<1.2){e.leader=player;n++;if(n===1)say('een groepje sluit bij je aan!','#9fe8ff');}}}
@@ -1060,9 +1091,10 @@ function drawEnts(){const ppm=W/viewW,ppmT=W/VIEWS[zoomLv],scl=ppm/ppmT;fgx.clea
  for(const f of food){const x=Math.round(sx(f.x)),y=Math.round(sy(f.y));if(x<-12||y<-12||x>W+12||y>H+12)continue;
   if(f.kind==='p'){if(ppm<150)continue;fgx.fillStyle='#e8eedc';fgx.fillRect(x,y,ppm>300?2:1,ppm>300?2:1);if(ppm>300&&(f.ph*6|0)%3===0){fgx.fillStyle='#b8c4a8';fgx.fillRect(x+2,y,1,1);}}
   else if(f.kind==='g'){if(ppm<60)continue;const s=Math.max(2,Math.round(0.012*ppm));fgx.fillStyle='#e8b0a0';fgx.fillRect(x-(s/2|0),y,s,Math.max(1,s/3|0));fgx.fillStyle='#ffd8c8';fgx.fillRect(x+(s/2|0)-1,y-1,1,1);fgx.fillStyle='#202020';fgx.fillRect(x+(s/2|0),y,1,1);}
-  else if(f.kind==='b'){if(ppm<40)continue;const s=Math.max(2,Math.round(0.02*ppm));
-   if(f.v<0.6){fgx.fillStyle='#d8ccb0';fgx.fillRect(x-(s/2|0),y-(s/3|0),s,Math.max(1,(s*0.6)|0));fgx.fillStyle='#8a7a5a';fgx.fillRect(x-(s/2|0),y-(s/3|0)+Math.max(1,(s*0.6)|0)-1,s,1);if(s>4){fgx.fillStyle='#f2e8d2';fgx.fillRect(x-1,y-(s/3|0),2,1);}}
-   else{fgx.fillStyle='#c87a78';for(let i=0;i<s+2;i++)fgx.fillRect(x-(s/2|0)+i,y+Math.round(Math.sin(i*0.9+f.ph*2)*Math.max(1,s/5)),1,1);}}}
+  else if(f.kind==='b'){if(ppm<40)continue;const s=Math.max(3,Math.round(0.022*ppm)),sub=f.v<0.45?0:f.v<0.75?1:2;
+   if(sub===1){const n=s+2;for(let i=0;i<n;i++){const c=RAMP_WORM[i===n-1?3:1+(i&1)];fgx.fillStyle='rgb('+c.join(',')+')';fgx.fillRect(x-(s/2|0)+i,y+Math.round(Math.sin(i*0.9+f.ph*2)*Math.max(1,s/5)),1,Math.max(1,s/6|0));}}
+   else{const sz=sub===2?Math.round(s*1.7):s,bb=Math.min(sz,120),fr=sub===2?(f.ph*5|0)%2:(f.v*10|0)%2,c=bakeX('F'+sub,fr,0,bb,()=>sub===2?crabSprite(bb,fr):(()=>{const S=Sprite(bb+4,Math.round(bb*0.9)+4);shellLayer(S,fr?'oester':'kam',2+bb/2,Math.round(bb*0.9)+1-bb*0.45,bb/2,0.5);return S.render().canvas();})());
+    if(c){const k=sz/bb,w=Math.round(c.width*k),h=Math.round(c.height*k);if(sub===2&&f.dir<0){fgx.save();fgx.translate(x,0);fgx.scale(-1,1);fgx.drawImage(c,-Math.round(w/2),y-h+Math.round(3*k),w,h);fgx.restore();}else fgx.drawImage(c,x-Math.round(w/2),y-h+Math.round(3*k),w,h);}}}}
  for(const e of ents){if(e.ai!=='ptero'||(e.mode!=='aim'&&e.mode!=='dive')||e.y>0)continue;const sxw=e.tgt&&e.tgt.alive?e.tgt.x*0.6+e.x*0.4:e.x,x=W/2+(sxw-camX)*ppm,y=H/2+(0-camY)*ppm,w=len(e)*ppm*0.7,a=e.mode==='dive'?0.4:Math.min(0.35,e.mt*0.4);if(x<-w||x>W+w)continue;
   const gr2=fgx.createRadialGradient(x,y+w*0.12,1,x,y+w*0.12,w*0.55);gr2.addColorStop(0,`rgba(0,8,16,${a})`);gr2.addColorStop(1,'rgba(0,8,16,0)');fgx.fillStyle=gr2;fgx.fillRect(x-w,y,w*2,w*0.6);}
  drawDeco(sx,sy,ppm,ppmT);drawDrift(sx,sy,ppm);drawJellies(sx,sy,ppm,ppmT);drawCarc(sx,sy,ppm,ppmT);
