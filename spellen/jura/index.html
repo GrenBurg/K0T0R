@@ -1571,18 +1571,31 @@ function drawWorldMini(){if(!player||state!=='play'||!CARC)return;const w=200,h=
 window.__w={prof(){const f={paintSky,drawCaustics,drawRain,drawMurk,drawGlow,drawLightning,drawWorldHUD},o={};for(const k in f){const t0=performance.now();for(let i=0;i<20;i++)f[k]();o[k]=((performance.now()-t0)/20).toFixed(2);}return o;},get WX(){return WX},set carcT(v){carcT=v},get CARC(){return CARC},get JELLY(){return JELLY},get DINO(){return DINO},set dinoT(v){dinoT=v},set DINO(v){DINO=v},get BUBS(){return BUBS},get GLOW(){return GLOW}};
 
 /* ===== diepte: achtergrondlagen + voorgrond (proef: rif) ===== */
-var DL=[{z:48,k:0.42,m:0.86,rm:0.95,s:11},{z:23,k:0.6,m:0.74,rm:0.88,s:23},{z:8.75,k:0.8,m:0.6,rm:0.8,s:37}];
+// a = hoeveel structuur er nog door het waas komt, band = dikte van de laagjes (m)
+var DL=[{z:48,k:0.42,m:0.86,rm:0.95,s:11,a:0.3,band:1.3},{z:23,k:0.6,m:0.74,rm:0.88,s:23,a:0.6,band:0.8},{z:8.75,k:0.8,m:0.6,rm:0.8,s:37,a:1,band:0.5}];
 var LY=[new Int16Array(640),new Int16Array(640),new Int16Array(640)],LM=[new Float32Array(640),new Float32Array(640),new Float32Array(640)],LU=new Float32Array(640),LON=false,LC=[0,0,0],LR=[0,0,0],LD=0;
+const F3=()=>[new Float32Array(640),new Float32Array(640),new Float32Array(640)];var LYR=[new Int16Array(640),new Int16Array(640),new Int16Array(640)],LYL=[new Int16Array(640),new Int16Array(640),new Int16Array(640)],LIP=[1,1,1],LCR=F3(),LUA=F3(),LLT=F3(),LSO=F3(),LBR=F3(),LCC=new Float32Array(9),LPAL=new Uint32Array(96),LPK=[1,1,1];
 function dMask(u){return reefF(u);}
 function dHeight(i,u){const s=DL[i].s;if(i===0){const t=Math.max(0,vn1(u/3.1+s)-0.42)/0.58;return 1.6+2.2*vn1(u/9+s)+8*Math.pow(t,2.2)+0.4*vn1(u*1.9+s);}
  if(i===1){const t=vn1(u/4.3+s);return 1+1.4*vn1(u/7+s)+4.2*ss(0.55,0.63,t)+0.35*vn1(u*1.6+s)+(vn1(u*0.9+s+5)>0.7?0.8*ss(0.7,0.78,vn1(u*0.9+s+5)):0);}
  return 0.45+1.1*vn1(u/5+s)+0.3*vn1(u*1.3+s)+0.12*vn1(u*4+s);}
 function depthCols(ppm,top){LON=false;let mn=1e9;const fz=ss(1.6,6,viewW);if(fz<=0.01)return 1e9;
- for(let i=0;i<3;i++){const k=DL[i].k=viewW/(viewW+DL[i].z),ly=LY[i],lm=LM[i];for(let x=0;x<W;x++){const u=camX+(x-W/2)/(ppm*k),M=dMask(u)*fz;lm[x]=M;if(i===2)LU[x]=u;if(M<0.03){ly[x]=32000;continue;}const v=bedBase(u)-dHeight(i,u)*M,y=Math.round(H/2+(v-camY)*ppm*k);ly[x]=y;if(y<mn)mn=y;LON=true;}}
+ for(let i=0;i<3;i++){const k=DL[i].k=viewW/(viewW+DL[i].z),ly=LY[i],lm=LM[i];LPK[i]=ppm*k;LIP[i]=1/(ppm*k);const s=DL[i].s;for(let x=0;x<W;x++){const u=camX+(x-W/2)/(ppm*k),M=dMask(u)*fz;lm[x]=M;if(i===2)LU[x]=u;LUA[i][x]=u;LSO[i][x]=0.5*vn1(u*0.35+s)+0.12*u*Math.sin(u*0.08+s)*0.3+0.06*vn1(u*3+s);LBR[i][x]=0.93+0.14*vn1(u*0.6+s+7);{const cw=1.7,cc=Math.floor(u/cw),hc=h2(cc,i*17+3),u0=(cc+0.2+0.6*h2(cc,i*17+5))*cw;LCR[i][x]=hc>0.72&&Math.abs(u-u0)*ppm*k<0.6?(0.3+1.2*(hc-0.72)/0.28)*ppm*k:0;}/* scheurtje in deze kolom: lengte in px */if(M<0.03){ly[x]=32000;continue;}const v=bedBase(u)-dHeight(i,u)*M,y=Math.round(H/2+(v-camY)*ppm*k);ly[x]=y;if(y<mn)mn=y;LON=true;}}
+ // hoe sterk elke kolom het licht van rechtsboven vangt (helling van de bovenkant)
+ for(let i=0;i<3;i++){const ly=LY[i],lt=LLT[i];for(let x=0;x<W;x++){const a=ly[Math.max(0,x-1)],b=ly[Math.min(W-1,x+1)];if(a>=32000||b>=32000){lt[x]=0.85;continue;}const sl=(b-a)/2;lt[x]=cl((sl*0.3+0.78)/Math.sqrt(1+sl*sl)/0.84,0,1);}for(let x=0;x<W;x++){LYR[i][x]=ly[Math.min(W-1,x+2)];LYL[i][x]=ly[Math.max(0,x-2)];}}
  return LON?mn:1e9;}
-function depthRow(c0){const r=c0&255,g=(c0>>8)&255,b=(c0>>16)&255;for(let i=0;i<3;i++){const m=DL[i].m,rm=DL[i].rm;LC[i]=P32(r*m,g*m+3*(1-m),b*m);LR[i]=P32(r*rm,g*rm+4*(1-rm),b*rm);}LD=P32(r*0.5,g*0.52,b*0.52);}
-function depthPix(x,y,c0){for(let i=2;i>=0;i--){const ly=LY[i][x];if(y<ly)continue;const m=LM[i][x];if(m<1&&(BAYW[(y&3)*4+(x&3)]+0.5)/16>=m)continue;const dy=y-ly;
-  if(dy<1)return LR[i];if(dy<3&&((x+y)&1)&&dy<2)return LR[i];if(i===2&&h2(Math.floor(LU[x]*W/viewW*DL[2].k)>>1,y>>1)>0.955)return LD;return LC[i];}return c0;}
+function depthRow(c0){const r=c0&255,g=(c0>>8)&255,b=(c0>>16)&255;for(let i=0;i<3;i++){const m=DL[i].m,rm=DL[i].rm;LC[i]=P32(r*m,g*m+3*(1-m),b*m);LCC[i*3]=r*m;LCC[i*3+1]=g*m+3*(1-m);LCC[i*3+2]=b*m;LR[i]=P32(r*rm,g*rm+4*(1-rm),b*rm);}LD=P32(r*0.5,g*0.52,b*0.52);for(let i=0;i<3;i++)for(let q=0;q<32;q++)LPAL[i*32+q]=P32(LCC[i*3]*q*0.05,LCC[i*3+1]*q*0.05,LCC[i*3+2]*q*0.05);}  // per rij: de tinten van elke laag in stapjes van 5%
+function depthPix(x,y,c0){for(let i=2;i>=0;i--){const ly=LY[i][x];if(y<ly)continue;const m=LM[i][x];const th=(BAYW[(y&3)*4+(x&3)]+0.5)/16;if(m<1&&th>=m)continue;const dy=y-ly;
+  if(dy<1)return LR[i];if(dy<2&&((x+y)&1))return LR[i];
+  const pk=LPK[i],u=LUA[i][x],lit=LLT[i][x],D=DL[i];let f=LBR[i][x];
+  if(dy<4)f*=1+(lit-0.7)*0.35;  // bovenkant: hellingen naar het licht lichter, de andere kant donkerder
+  if(y<LYR[i][x])f*=1.13;else if(y<LYL[i][x])f*=0.84;  // steile kanten: rechts licht, links schaduw
+  const v=camY+(y-H/2)*LIP[i],lay=(v+LSO[i][x])/D.band,fl=lay-Math.floor(lay);  // laagjes, vast aan de wereld
+  const bi=Math.floor(lay),fp=fl*D.band*pk;if(fp<2){if(h2(Math.floor(u/0.9),bi)>=0.25)f*=fp<1?0.87:1.05;}else if((bi&1)&&th>0.5)f*=0.95;  // naadjes met onderbrekingen
+  if(dy>2&&dy<LCR[i][x])f*=0.8;  // scheurtjes van boven naar beneden
+  if(i===2&&h2(Math.floor(u*pk/2),Math.floor(v*pk/2))>0.955)f*=0.86;  // vlekjes (alleen dichtbij, verderop verdwijnen ze in het waas)
+  f=1+(f-1)*D.a;const q=Math.floor(f*20+th);  // waas + in vaste stapjes gedithered
+  return LPAL[i*32+(q<0?0:q>31?31:q)];}return c0;}
 /* kleine zeelelies en sponzen op de dichtstbijzijnde achterlaag */
 var NEARIT=null;
 function drawBgDecor(){if(!LON)return;if(!NEARIT){NEARIT=[];for(let u=118;u<270;){u+=0.9+h2(u*10|0,3)*2.6;NEARIT.push({u,t:h2(u*10|0,5)<0.6?'c':'s',h:0.5+h2(u*10|0,7)*1.1,v:h2(u*10|0,9)});}}
