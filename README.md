@@ -11,6 +11,7 @@ Kinderspelletjes in de browser — https://grenburg.github.io/K0T0R/
 | `spellen/racen/` | Racen |
 | `spellen/pegasus/` | Pegasus vluchtsimulator |
 | `spellen/roestbot/` | Roestbot op Mars (in samenwerking met Ysbrand en Hidde) |
+| `spellen/jura/` | Jura — zeeleven uit het Vroeg-Jura |
 
 ## Een spel toevoegen
 
