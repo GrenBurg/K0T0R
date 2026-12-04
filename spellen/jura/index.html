@@ -1547,11 +1547,11 @@ function drawBubbles(sx,sy,ppm){for(const b of BUBS){if(b.d>0)continue;const X=M
 
 /* ---------- lichtgevend plankton ---------- */
 function glowTick(dt){for(const g of GLOW)g.t-=dt;GLOW=GLOW.filter(g=>g.t>0);if(LIGHT>0.45||state!=='play')return;const k=cl((0.45-LIGHT)/0.25,0,1);
- for(const e of ents){if(!e.alive||e.ai==='ptero'||e.y<0.2||Math.abs(e.x-camX)>viewW*0.7)continue;const v=Math.hypot(e.vx,e.vy),sm2=SPEC[e.sp].spd[e.st],r=v/Math.max(0.05,sm2);if(r<0.5&&!(e.burst>0))continue;const L=len(e),n=dt*(30+110*Math.min(3,L))*Math.min(2,r)*k;
+ for(const e of ents){if(!e.alive||e.ai==='ptero'||e.y<0.2||Math.abs(e.x-camX)>viewW*0.7||estF(e.x)>0.03)continue;const v=Math.hypot(e.vx,e.vy),sm2=SPEC[e.sp].spd[e.st],r=v/Math.max(0.05,sm2);if(r<0.5&&!(e.burst>0))continue;const L=len(e),n=dt*(30+110*Math.min(3,L))*Math.min(2,r)*k;
   let m=Math.floor(n)+(Math.random()<n%1?1:0);while(m-->0&&GLOW.length<500){const u=Math.random();GLOW.push({x:e.x-e.dir*L*(0.1+0.5*u)+(Math.random()-0.5)*0.05,y:e.y+(Math.random()-0.5)*L*0.15,t:0.6+Math.random()*0.9,T0:1.5});}}}
 function drawGlow(){const ppm=W/viewW,big=ppm>60;if(!GLOW.length&&!(LIGHT<0.45&&JELLY.length))return;ctx.save();ctx.globalCompositeOperation='lighter';
  for(const g of GLOW){const X=Math.round(W/2+(g.x-camX)*ppm),Y=Math.round(H/2+(g.y-camY)*ppm);if(X<0||Y<0||X>W||Y>H)continue;const a=Math.min(1,g.t/g.T0*1.4);ctx.fillStyle=`rgba(70,210,255,${0.85*a})`;ctx.fillRect(X,Y,big?2:1,big?2:1);if(big&&a>0.5){ctx.fillStyle=`rgba(40,120,200,${0.5*a})`;ctx.fillRect(X-1,Y,1,1);ctx.fillRect(X+2,Y+1,1,1);ctx.fillRect(X,Y-1,1,1);}}
- if(LIGHT<0.45){const k=cl((0.45-LIGHT)/0.25,0,1);for(const j of JELLY){const X=W/2+(j.x-camX)*ppm,Y=H/2+(j.y-camY)*ppm,r=j.s*ppm*0.45;if(X<-r*2||X>W+r*2||Y<-r*2||Y>H+r*2)continue;const pu=(T*0.7+j.o)%1,a=k*(0.35+0.35*Math.sin(pu*Math.PI*2));
+ if(LIGHT<0.45){const k=cl((0.45-LIGHT)/0.25,0,1);for(const j of JELLY){const X=W/2+(j.x-camX)*ppm,Y=H/2+(j.y-camY)*ppm,r=j.s*ppm*0.45;if(X<-r*2||X>W+r*2||Y<-r*2||Y>H+r*2)continue;if(estF(j.x)>0.03)continue;const pu=(T*0.7+j.o)%1,a=k*(0.35+0.35*Math.sin(pu*Math.PI*2));  // geen licht in brak/zoet water
   if(r<2){ctx.fillStyle=`rgba(90,200,255,${a})`;ctx.fillRect(Math.round(X),Math.round(Y),2,2);continue;}const n=Math.max(8,Math.round(r*1.5));for(let i=0;i<=n;i++){const t=i/n*Math.PI,x=Math.round(X+Math.cos(t+Math.PI)*r*0.95),y=Math.round(Y+r*0.25-Math.sin(t)*r*0.9);if((i+Math.floor(T*6))%3===0)continue;ctx.fillStyle=`rgba(90,210,255,${a})`;ctx.fillRect(x,y,1,1);}
   ctx.fillStyle=`rgba(120,230,255,${a*0.8})`;for(let q=0;q<10;q++)ctx.fillRect(Math.round(X-r*0.9+q/9*r*1.8),Math.round(Y+r*0.3),1,1);}}
  ctx.restore();}
