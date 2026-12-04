@@ -50,4 +50,4 @@ het palet en eventueel de pixelgrootte. De regels komen uit wat in Jura al goed 
 
 | Spel | Gebruikt pixelkit | Nog af te werken |
 |---|---|---|
-| Jura | renderer, ammonieten | decoratie met licht van linksboven, losse kleuren, zacht getekende eieren, oesters, inkt en schaduw |
+| Jura | renderer, ammonieten, stammen, bodemleven, decoratie (licht rechtsboven, eieren, oesters, inkt, schaduw in harde pixels) | losse kleuren in dierenkleuren, HUD-effecten en kaartjes |

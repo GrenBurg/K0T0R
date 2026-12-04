@@ -20,8 +20,8 @@ const CHECKS = [
   { id: 'kleur', naam: 'losse kleur buiten een kleurreeks', re: /#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b(?![0-9a-fA-F])/g },
 ];
 
-// Delen van een regel die wél mogen: kleuren binnen ramp([...]) en paletdefinities.
-const stripAllowed = s => s.replace(/ramp\(\[[^\]]*\]/g, 'ramp([])');
+// Delen van een regel die wél mogen: kleuren binnen ramp([...]) en kleuren([...]).
+const stripAllowed = s => s.replace(/(ramp|kleuren)\(\[[^\]]*\]/g, '$1([])');
 
 let fn = '(bovenaan)', inStyle = false;
 const found = {};

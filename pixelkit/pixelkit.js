@@ -36,6 +36,15 @@ function img(o2,W,H){
   get(x,y){x=Math.round(x);y=Math.round(y);const k=(y*W+x)*4;return [o2[k],o2[k+1],o2[k+2],o2[k+3]];},
   canvas(){const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').putImageData(new ImageData(o2,W,H),0,0);return c;}};
 }
+// Kleurreeks als CSS-kleuren (voor fillStyle). stops = donker -> licht.
+function kleuren(stops){return ramp(stops,stops.length).map(c=>'rgb('+c.join(',')+')');}
+// Ellips in harde pixels, rij voor rij. o.half: alleen bovenhelft; o.minY/o.maxY: afknippen.
+function pxEll(g,cx,cy,rx,ry,style,o={}){if(rx<0.5||ry<0.5)return;g.fillStyle=style;const y0=Math.max(Math.floor(cy-ry),o.minY??-1e9),y1=Math.min(o.half?Math.floor(cy):Math.ceil(cy+ry),o.maxY??1e9);
+ for(let y=Math.floor(y0);y<y1;y++){const t=(y+0.5-cy)/ry;if(Math.abs(t)>1)continue;const w=rx*Math.sqrt(1-t*t),x0=Math.round(cx-w),x1=Math.round(cx+w);if(x1>x0)g.fillRect(x0,y,x1-x0,1);}}
+// Omtrek van een ellips in harde pixels.
+function pxRing(g,cx,cy,rx,ry,style){g.fillStyle=style;const n=Math.max(8,Math.ceil((rx+ry)*3.2));let px=null,py=null;for(let i=0;i<n;i++){const a=i/n*Math.PI*2,x=Math.round(cx+Math.cos(a)*rx),y=Math.round(cy+Math.sin(a)*ry);if(x!==px||y!==py)g.fillRect(x,y,1,1);px=x;py=y;}}
+// Zachte vlek (schaduw, inkt): trapjes van harde ellipsen in plaats van een verloop.
+function pxSoft(g,cx,cy,rx,ry,rgb,a,steps=3,o={}){for(let k=0;k<steps;k++){const f=1-k/steps;pxEll(g,cx,cy,rx*f,ry*f,'rgba('+rgb.join(',')+','+(a/steps).toFixed(3)+')',o);}}
 function Sprite(W,H){
  const layers=[];
  const fill=(m,pts)=>{let y0=1e9,y1=-1e9;for(const p of pts){y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1]);}
@@ -92,5 +101,5 @@ function eye(img,cx,cy,r,iris,pup){ // r in px
 }
 function line(img,pts,c,a){for(let i=0;i<pts.length-1;i++){const p=pts[i],q=pts[i+1],n=Math.max(1,Math.ceil(Math.hypot(q[0]-p[0],q[1]-p[1])));for(let s=0;s<n;s++){const t=s/n;img.put(p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t,c,a);}}}
 function darken(img,x,y,f){const g=img.get(x,y);if(!g[3])return;img.put(x,y,[g[0]*f,g[1]*f,g[2]*f]);}
-window.Pixelkit={STIJL,rand,licht,img,BAY,hx,cl,h2,ramp,cr,Sprite,eye,line,darken};
+window.Pixelkit={STIJL,rand,licht,img,kleuren,pxEll,pxRing,pxSoft,BAY,hx,cl,h2,ramp,cr,Sprite,eye,line,darken};
 })();
