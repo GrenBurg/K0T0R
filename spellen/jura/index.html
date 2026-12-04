@@ -1380,12 +1380,12 @@ var SINL=(()=>{const a=new Float32Array(1024);for(let i=0;i<1024;i++)a[i]=Math.s
 var caCv=null,caX=null,caImg=null,ca32=null,caY0=0,caY1=-1,caP0=0,caP1=-1;
 function drawCaustics(){const kk=Math.round(camX*W/viewW)+','+Math.round(camY*W/viewW)+','+viewW.toFixed(3);caF++;if(caCv&&caF%2===1&&kk===caKey){if(caY1>=caY0){ctx.save();ctx.globalCompositeOperation='lighter';ctx.drawImage(caCv,0,0);ctx.restore();}return;}caKey=kk;if(!caCv){caCv=document.createElement('canvas');caCv.width=W;caCv.height=H;caX=caCv.getContext('2d');caImg=caX.createImageData(W,H);ca32=new Uint32Array(caImg.data.buffer);}
  if(caY1>=caY0)ca32.fill(0,caY0*W,(caY1+1)*W);caP0=caY0;caP1=caY1;caY0=H;caY1=-1;const LI=LIGHT*(1-0.75*WX.v);if(LI<0.12){if(caP1>=caP0)caX.putImageData(caImg,0,0,0,caP0,W,caP1-caP0+1);return;}
- const ppm=W/viewW,band=Math.min(70,Math.max(6,1.2*ppm)),sc=Math.max(0.05,1.6/ppm),gl=0.4+0.6*LIGHT;
- for(let x=0;x<W;x++){const b=cBed[x];if(!(b>0.05&&b<20))continue;const I=LI*Math.exp(-b/9)*(1-0.65*estF(cWx[x]));if(I<0.05)continue;const by=Math.round(H/2+(b-camY)*ppm);if(by>=H||by+band<0)continue;
-  const u=cWx[x]/sc;for(let j=Math.max(0,-by);j<band;j++){const y=by+j;if(y>=H)break;const v=j/ppm/sc;
-   const mx=I*(1-j/band)*1.5;if(mx<0.26)break;const wu=u+0.7*fsin(v*0.45+T*0.6),wv=v+0.7*fsin(u*0.4-T*0.5),val=fcos(wu+T*0.7)+fcos(-0.5*wu+0.866*wv-T*0.55)+fcos(-0.5*wu-0.866*wv+T*0.4);
-   let c=1-Math.min(1,Math.abs(val)*0.85);c=c*c*c*c;const e=c*mx,th=(BAYW[(y&3)*4+(x&3)]+0.5)/16;let lv=0;if(e>0.5)lv=2;else if(e>0.26&&(e-0.26)/0.24>th)lv=1;if(!lv)continue;
-   const k=(lv===2?1:0.5)*gl;ca32[y*W+x]=(255<<24)|((52*k)<<16)|((78*k)<<8)|(70*k);if(y<caY0)caY0=y;if(y>caY1)caY1=y;}}
+ const ppm=W/viewW,band=Math.min(H,Math.max(8,1.4*ppm)),sc=Math.max(0.06,3.2/ppm),gl=0.4+0.6*LIGHT,q=2;  // q: blokjes van 2x2, net als de art
+ for(let x0=0;x0<W;x0+=q){const b=cBed[x0];if(!(b>0.05&&b<20))continue;const I=LI*Math.exp(-b/9)*(1-0.65*estF(cWx[x0]));if(I<0.05)continue;const by=Math.round((H/2+(b-camY)*ppm)/q)*q;if(by>=H||by+band<0)continue;
+  const u=cWx[x0]/sc,bx=(x0/q)&3,xe=Math.min(W,x0+q);for(let j=Math.max(0,-by);j<band;j+=q){const y=by+j;if(y>=H)break;const v=j/ppm/sc;
+   const mx=I*(1-j/band)*1.6;if(mx<0.22)break;const wu=u+0.7*fsin(v*0.45+T*0.6),wv=v+0.7*fsin(u*0.4-T*0.5),val=fcos(wu+T*0.7)+fcos(-0.5*wu+0.866*wv-T*0.55)+fcos(-0.5*wu-0.866*wv+T*0.4);
+   let c=1-Math.min(1,Math.abs(val)*0.7);c=c*c*c;const e=c*mx,th=(BAYW[((y/q)&3)*4+bx]+0.5)/16;let lv=0;if(e>0.55)lv=2;else if(e>0.22&&(e-0.22)/0.33>th)lv=1;if(!lv)continue;
+   const k=(lv===2?1:0.55)*gl,col=(255<<24)|((70*k)<<16)|((104*k)<<8)|(84*k),ye=Math.min(H,y+q);for(let yy=y;yy<ye;yy++)for(let xx=x0;xx<xe;xx++)ca32[yy*W+xx]=col;if(y<caY0)caY0=y;if(ye-1>caY1)caY1=ye-1;}}
  if(caP1>=caP0){const a=Math.min(caP0,caY1>=caY0?caY0:caP0),b=Math.max(caP1,caY1);caX.putImageData(caImg,0,0,0,a,W,b-a+1);caP1=-1;}if(caY1<caY0)return;caX.putImageData(caImg,0,0,0,caY0,W,caY1-caY0+1);ctx.save();ctx.globalCompositeOperation='lighter';ctx.drawImage(caCv,0,0);ctx.restore();}
 
 /* ---------- bodemleven / grotten / gasbronnen ---------- */
