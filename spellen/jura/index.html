@@ -1574,35 +1574,55 @@ window.__w={prof(){const f={paintSky,drawCaustics,drawRain,drawMurk,drawGlow,dra
 // a = hoeveel structuur er nog door het waas komt, band = dikte van de laagjes (m)
 var DL=[{z:48,k:0.42,m:0.86,rm:0.95,s:11,a:0.3,band:1.3},{z:23,k:0.6,m:0.74,rm:0.88,s:23,a:0.6,band:0.8},{z:8.75,k:0.8,m:0.6,rm:0.8,s:37,a:1,band:0.5}];
 var LY=[new Int16Array(640),new Int16Array(640),new Int16Array(640)],LM=[new Float32Array(640),new Float32Array(640),new Float32Array(640)],LU=new Float32Array(640),LON=false,LC=[0,0,0],LR=[0,0,0],LD=0;
-const F3=()=>[new Float32Array(640),new Float32Array(640),new Float32Array(640)];var LYR=[new Int16Array(640),new Int16Array(640),new Int16Array(640)],LYL=[new Int16Array(640),new Int16Array(640),new Int16Array(640)],LIP=[1,1,1],LCR=F3(),LUA=F3(),LLT=F3(),LSO=F3(),LBR=F3(),LCC=new Float32Array(9),LPAL=new Uint32Array(96),LPK=[1,1,1];
-function dMask(u){return reefF(u);}
-function dHeight(i,u){const s=DL[i].s;if(i===0){const t=Math.max(0,vn1(u/3.1+s)-0.42)/0.58;return 1.6+2.2*vn1(u/9+s)+8*Math.pow(t,2.2)+0.4*vn1(u*1.9+s);}
+const F3=()=>[new Float32Array(640),new Float32Array(640),new Float32Array(640)];var LYR=[new Int16Array(640),new Int16Array(640),new Int16Array(640)],LYL=[new Int16Array(640),new Int16Array(640),new Int16Array(640)],LIP=[1,1,1],LCR=F3(),LUA=F3(),LLT=F3(),LSO=F3(),LBR=F3(),LCC=new Float32Array(9),LPAL=new Uint32Array(96),LPK=[1,1,1],LRK=F3(),LRB=F3(),LTR=F3(),LTB=F3();
+function dMask(u){return ss(12,30,u);}  // overal, behalve bij het strand helemaal links
+// per gebied een eigen vorm: rif (rotswanden), estuarium (lage modderbanken), plateau (glooiende heuvels), diep bekken (grote zachte heuvels)
+function dW(u){const wR=reefF(u),wE=estF(u)*(1-wR),wD=ss(370,430,u)*(1-wR);return [wR,wE,Math.max(0,1-wR-wE-wD),wD];}
+function dHeight(i,u){const w=dW(u),s=DL[i].s;let h=0;if(w[0]>0.001)h+=w[0]*reefH(i,u);
+ if(w[1]>0.001)h+=w[1]*([0.35,0.3,0.25][i]+[1.1,0.9,0.6][i]*Math.pow(vn1(u/[13,8,5][i]+s),1.6));
+ if(w[2]>0.001)h+=w[2]*([1.8,1.2,0.6][i]+[3.2,2.2,1.1][i]*vn1(u/[11,7,4.5][i]+s)+(i===2?0.7*ss(0.55,0.9,vn1(u*0.8+s+2)):0)+(i===1?1.0*ss(0.55,0.85,vn1(u*0.45+s+4)):0));
+ if(w[3]>0.001)h+=w[3]*([5,3.4,1.5][i]+[7,4.5,2.2][i]*vn1(u/[19,12,7][i]+s));
+ return Math.min(h,Math.max(0,bedBase(u)-0.5));}  // nooit boven het water uit
+function reefH(i,u){const s=DL[i].s;if(i===0){const t=Math.max(0,vn1(u/3.1+s)-0.42)/0.58;return 1.6+2.2*vn1(u/9+s)+8*Math.pow(t,2.2)+0.4*vn1(u*1.9+s);}
  if(i===1){const t=vn1(u/4.3+s);return 1+1.4*vn1(u/7+s)+4.2*ss(0.55,0.63,t)+0.35*vn1(u*1.6+s)+(vn1(u*0.9+s+5)>0.7?0.8*ss(0.7,0.78,vn1(u*0.9+s+5)):0);}
  return 0.45+1.1*vn1(u/5+s)+0.3*vn1(u*1.3+s)+0.12*vn1(u*4+s);}
 function depthCols(ppm,top){LON=false;let mn=1e9;const fz=ss(1.6,6,viewW);if(fz<=0.01)return 1e9;
- for(let i=0;i<3;i++){const k=DL[i].k=viewW/(viewW+DL[i].z),ly=LY[i],lm=LM[i];LPK[i]=ppm*k;LIP[i]=1/(ppm*k);const s=DL[i].s;for(let x=0;x<W;x++){const u=camX+(x-W/2)/(ppm*k),M=dMask(u)*fz;lm[x]=M;if(i===2)LU[x]=u;LUA[i][x]=u;LSO[i][x]=0.5*vn1(u*0.35+s)+0.12*u*Math.sin(u*0.08+s)*0.3+0.06*vn1(u*3+s);LBR[i][x]=0.93+0.14*vn1(u*0.6+s+7);{const cw=1.7,cc=Math.floor(u/cw),hc=h2(cc,i*17+3),u0=(cc+0.2+0.6*h2(cc,i*17+5))*cw;LCR[i][x]=hc>0.72&&Math.abs(u-u0)*ppm*k<0.6?(0.3+1.2*(hc-0.72)/0.28)*ppm*k:0;}/* scheurtje in deze kolom: lengte in px */if(M<0.03){ly[x]=32000;continue;}const v=bedBase(u)-dHeight(i,u)*M,y=Math.round(H/2+(v-camY)*ppm*k);ly[x]=y;if(y<mn)mn=y;LON=true;}}
+ for(let i=0;i<3;i++){const k=DL[i].k=viewW/(viewW+DL[i].z),ly=LY[i],lm=LM[i];LPK[i]=ppm*k;LIP[i]=1/(ppm*k);const s=DL[i].s;for(let x=0;x<W;x++){const u=camX+(x-W/2)/(ppm*k),M=dMask(u)*fz;lm[x]=M;if(i===2)LU[x]=u;LUA[i][x]=u;LSO[i][x]=0.5*vn1(u*0.35+s)+0.12*u*Math.sin(u*0.08+s)*0.3+0.06*vn1(u*3+s);LBR[i][x]=0.93+0.14*vn1(u*0.6+s+7);const dw=dW(u);LRK[i][x]=1-dw[1];LRB[i][x]=1+1.1*dw[3];LTR[i][x]=DL[i].m*(1+0.1*dw[1])*(1-0.12*dw[3]);LTB[i][x]=DL[i].m*(1-0.12*dw[1])*(1-0.05*dw[3]);{const cw=1.7,cc=Math.floor(u/cw),hc=h2(cc,i*17+3),u0=(cc+0.2+0.6*h2(cc,i*17+5))*cw;LCR[i][x]=hc>0.72&&dw[1]<0.5&&Math.abs(u-u0)*ppm*k<0.6?(0.3+1.2*(hc-0.72)/0.28)*ppm*k:0;}/* scheurtje in deze kolom: lengte in px */if(M<0.03){ly[x]=32000;continue;}const v=bedBase(u)-dHeight(i,u)*M,y=Math.round(H/2+(v-camY)*ppm*k);ly[x]=y;if(y<mn)mn=y;LON=true;}}
  // hoe sterk elke kolom het licht van rechtsboven vangt (helling van de bovenkant)
  for(let i=0;i<3;i++){const ly=LY[i],lt=LLT[i];for(let x=0;x<W;x++){const a=ly[Math.max(0,x-1)],b=ly[Math.min(W-1,x+1)];if(a>=32000||b>=32000){lt[x]=0.85;continue;}const sl=(b-a)/2;lt[x]=cl((sl*0.3+0.78)/Math.sqrt(1+sl*sl)/0.84,0,1);}for(let x=0;x<W;x++){LYR[i][x]=ly[Math.min(W-1,x+2)];LYL[i][x]=ly[Math.max(0,x-2)];}}
  return LON?mn:1e9;}
 function depthRow(c0){const r=c0&255,g=(c0>>8)&255,b=(c0>>16)&255;for(let i=0;i<3;i++){const m=DL[i].m,rm=DL[i].rm;LC[i]=P32(r*m,g*m+3*(1-m),b*m);LCC[i*3]=r*m;LCC[i*3+1]=g*m+3*(1-m);LCC[i*3+2]=b*m;LR[i]=P32(r*rm,g*rm+4*(1-rm),b*rm);}LD=P32(r*0.5,g*0.52,b*0.52);for(let i=0;i<3;i++)for(let q=0;q<32;q++)LPAL[i*32+q]=P32(LCC[i*3]*q*0.05,LCC[i*3+1]*q*0.05,LCC[i*3+2]*q*0.05);}  // per rij: de tinten van elke laag in stapjes van 5%
-function depthPix(x,y,c0){for(let i=2;i>=0;i--){const ly=LY[i][x];if(y<ly)continue;const m=LM[i][x];const th=(BAYW[(y&3)*4+(x&3)]+0.5)/16;if(m<1&&th>=m)continue;const dy=y-ly;
-  if(dy<1)return LR[i];if(dy<2&&((x+y)&1))return LR[i];
-  const pk=LPK[i],u=LUA[i][x],lit=LLT[i][x],D=DL[i];let f=LBR[i][x];
+function depthPix(x,y,c0){for(let i=2;i>=0;i--){const ly=LY[i][x];if(y<ly)continue;const mk=LM[i][x];const th=(BAYW[(y&3)*4+(x&3)]+0.5)/16;if(mk<1&&th>=mk)continue;const dy=y-ly;
+  const r0=c0&255,g0=(c0>>8)&255,b0=(c0>>16)&255,tr=LTR[i][x],tb=LTB[i][x],m=DL[i].m;
+  if(dy<2&&(dy<1||((x+y)&1))){const k=DL[i].rm/m*LRB[i][x];return P32(r0*tr*k,g0*m*k+4*(1-DL[i].rm),b0*tb*k);}  // in het diepe bekken licht de rand iets op, anders zie je de heuvels niet  // lichte bovenrand
+  const pk=LPK[i],u=LUA[i][x],lit=LLT[i][x],D=DL[i],rk=LRK[i][x];let f=LBR[i][x];
   if(dy<4)f*=1+(lit-0.7)*0.35;  // bovenkant: hellingen naar het licht lichter, de andere kant donkerder
   if(y<LYR[i][x])f*=1.13;else if(y<LYL[i][x])f*=0.84;  // steile kanten: rechts licht, links schaduw
   const v=camY+(y-H/2)*LIP[i],lay=(v+LSO[i][x])/D.band,fl=lay-Math.floor(lay);  // laagjes, vast aan de wereld
-  const bi=Math.floor(lay),fp=fl*D.band*pk;if(fp<2){if(h2(Math.floor(u/0.9),bi)>=0.25)f*=fp<1?0.87:1.05;}else if((bi&1)&&th>0.5)f*=0.95;  // naadjes met onderbrekingen
+  const bi=Math.floor(lay),fp=fl*D.band*pk;if(fp<2){if(h2(Math.floor(u/0.9),bi)>=0.25)f*=fp<1?1-0.13*rk:1+0.05*rk;}else if((bi&1)&&th>0.5)f*=0.95;  // naadjes (zacht in modder)
   if(dy>2&&dy<LCR[i][x])f*=0.8;  // scheurtjes van boven naar beneden
   if(i===2&&h2(Math.floor(u*pk/2),Math.floor(v*pk/2))>0.955)f*=0.86;  // vlekjes (alleen dichtbij, verderop verdwijnen ze in het waas)
-  f=1+(f-1)*D.a;const q=Math.floor(f*20+th);  // waas + in vaste stapjes gedithered
-  return LPAL[i*32+(q<0?0:q>31?31:q)];}return c0;}
+  f=1+(f-1)*D.a;f=Math.floor(f*20+th)*0.05;  // waas + in vaste stapjes gedithered
+  return P32(r0*tr*f,(g0*m+3*(1-m))*f,b0*tb*f);}return c0;}
 /* kleine zeelelies en sponzen op de dichtstbijzijnde achterlaag */
 var NEARIT=null;
-function drawBgDecor(){if(!LON)return;if(!NEARIT){NEARIT=[];for(let u=118;u<270;){u+=0.9+h2(u*10|0,3)*2.6;NEARIT.push({u,t:h2(u*10|0,5)<0.6?'c':'s',h:0.5+h2(u*10|0,7)*1.1,v:h2(u*10|0,9)});}}
+function drawBgDecor(){if(!LON)return;if(!NEARIT){NEARIT=[];for(let u=118;u<270;){u+=0.9+h2(u*10|0,3)*2.6;NEARIT.push({u,t:h2(u*10|0,5)<0.6?'c':'s',h:0.5+h2(u*10|0,7)*1.1,v:h2(u*10|0,9)});}
+  for(let u=24;u<150;){u+=3+h2(u*10|0,11)*5;NEARIT.push({u,t:h2(u*10|0,13)<0.55?'t':'l',h:1+h2(u*10|0,15)*1.2,v:h2(u*10|0,17)});}}  // estuarium: dode bomen en stammen
  const ppm=W/viewW,k=DL[2].k,pk=ppm*k;if(pk<6)return;const bedY=x=>H/2+(cBed[x]-camY)*ppm;
  for(const it of NEARIT){const M=dMask(it.u);if(M<0.5)continue;const X=Math.round(W/2+(it.u-camX)*pk);if(X<-20||X>W+20)continue;const xi=cl(X,0,W-1),by=LY[2][xi];if(by>=H||by<0)continue;
   const c0=bg32[Math.min(H-1,by+1)*W+xi],r=c0&255,g=(c0>>8)&255,b=(c0>>16)&255,lit=`rgb(${Math.min(255,r*1.22)|0},${Math.min(255,g*1.22)|0},${Math.min(255,b*1.18)|0})`,dk=`rgb(${r*0.9|0},${g*0.9|0},${b*0.9|0})`;
   const put=(x,y,col)=>{x=Math.round(x);y=Math.round(y);if(x<0||x>=W||y<0||y>=H||y>=bedY(x))return;ctx.fillStyle=col;ctx.fillRect(x,y,1,1);};
+  if(it.t==='t'||it.t==='l'){const dk2=`rgb(${r*0.62|0},${g*0.6|0},${b*0.58|0})`,lt2=`rgb(${Math.min(255,r*0.95)|0},${Math.min(255,g*0.9)|0},${Math.min(255,b*0.82)|0})`,wd=Math.max(2,Math.round(0.28*pk));
+   if(it.t==='t'){// dode boom, scheef, met twee kale takken en wortels
+    const hp=Math.min(it.h*1.3,Math.max(0.4,bedBase(it.u)-0.6))*pk,a=(it.v-0.5)*0.9,sa=Math.sin(a),ca=Math.cos(a);
+    for(let q=0;q<hp;q++){const cx=X+sa*q,cy=by-ca*q,ww=Math.max(1,Math.round(wd*(1-0.5*q/hp)));for(let o=0;o<ww;o++)put(cx-ww/2+o,cy,o===ww-1?lt2:dk2);}
+    [[0.5,a+0.8,0.38],[0.72,a-0.65,0.3],[0.88,a+0.5,0.18]].forEach(([t,b2,l])=>{const bx=X+sa*hp*t,byy=by-ca*hp*t,bw=Math.max(1,Math.round(wd*0.4));for(let q=0;q<l*hp;q++)for(let o=0;o<(q<l*hp*0.5?bw:1);o++)put(bx+Math.sin(b2)*q+o,byy-Math.cos(b2)*q,dk2);});
+    for(const ro of [-1,1])for(let q=0;q<wd*2;q++)put(X+ro*(wd*0.5+q),by-wd*0.6+q*0.5,dk2);}
+   else{// stam die half in de modder ligt
+    const Lp=(1.4+it.h*1.6)*pk,rp=Math.max(1,0.11*pk*(0.8+it.v*0.6)),tl=(it.v-0.5)*0.12;
+    for(let xx=-Lp/2;xx<=Lp/2;xx++){const xi2=cl(Math.round(X+xx),0,W-1),base=LY[2][xi2]+rp*0.4+xx*tl;const end=1-Math.pow(Math.abs(xx)/(Lp/2),8),hh=Math.max(1,rp*2*end);for(let yy=0;yy<hh;yy++)put(X+xx,base-yy,yy>=hh-1?lt2:dk2);}
+    const sx2=X+Lp*0.2;for(let q=0;q<rp*2.5;q++)put(sx2+q*0.6,LY[2][cl(Math.round(sx2),0,W-1)]-rp*1.6-q,dk2);}  // afgebroken tak
+   continue;}
   if(it.t==='c'){const hp=it.h*pk,sw=Math.sin(T*0.6+it.v*9)*hp*0.06;for(let s=0;s<hp;s++){const t=s/hp;put(X+sw*t*t,by-s,s%4===0?dk:lit);if(pk>40)put(X+1+sw*t*t,by-s,dk);}const cx=X+sw,cy=by-hp,ar=Math.max(2,hp*0.22);for(let a=0;a<7;a++){const an=-Math.PI/2+(a-3)*0.32+Math.sin(T*1.2+a+it.v*5)*0.05;for(let s=0;s<ar;s++)put(cx+Math.cos(an)*s,cy+Math.sin(an)*s*1.1,a%2?lit:dk);}}
   else{const w=Math.max(2,it.h*pk*0.25),h=Math.max(3,it.h*pk*0.5);for(let yy=0;yy<h;yy++){const t=yy/h,ww=w*(0.55+0.45*t);const wv=ww*(1+0.12*Math.sin(yy*1.7+it.v*20));for(let xx=-wv;xx<=wv;xx++)put(X+xx,by-yy,(xx<-wv+1||(yy>h-2&&xx<0))?lit:dk);}for(let xx=-w*0.5;xx<=w*0.5;xx++)put(X+xx,by-h+1,`rgb(${r*0.7|0},${g*0.7|0},${b*0.7|0})`);}}}
 /* voorgrond */
