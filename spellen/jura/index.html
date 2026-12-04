@@ -870,8 +870,9 @@ const ABIL={ammo:{id:'terug',name:'schelp',cd:8,dur:4},coro:{id:'drijf',name:'dr
 let INK=[],SNAP=null;
 function inInk(q){for(const k of INK)if(Math.hypot(q.x-k.x,q.y-k.y)<k.r)return true;return false;}
 function spawnInk(x,y,r){INK.push({x,y,r:0,R:r,t:4.5});}
-function strikeRange(p){return len(p)*(p.sp==='croc'?1.6:2.4);}
-function markTargets(p){const R=strikeRange(p),o=[];for(const e of ents){if(!canEat(p,e))continue;const d=Math.hypot(e.x-p.x,e.y-p.y);if(d<R)o.push([d,e]);}o.sort((a,b)=>a[0]-b[0]);return o.map(a=>a[1]);}
+function strikeRange(p){return p.sp==='coro'?len(p)*6+0.15:len(p)*(p.sp==='croc'?1.6:2.4);}  // zelfde bereik als de waterstoot
+function markTargets(p){const R=strikeRange(p),o=[];if(p.sp==='coro')for(const f of food){if(!f.alive||!SPEC.coro.food.includes(f.kind))continue;const d=Math.hypot(f.x-p.x,f.y-p.y);if(d<R)o.push([d,f]);}  // garnaaltjes zijn het hoofdvoer
+ for(const e of ents){if(!canEat(p,e))continue;const d=Math.hypot(e.x-p.x,e.y-p.y);if(d<R)o.push([d,e]);}o.sort((a,b)=>a[0]-b[0]);return o.map(a=>a[1]);}
 /* tweede actie (toets c): Coroniceras trekt zich terug in de schelp */
 const ABIL2={coro:{id:'terug',name:'schelp',cd:8,dur:4}};
 function useAbility2(p){const A=ABIL2[p.sp];if(!A||(p.shCd||0)>0)return;p.shT=A.dur;p.shCd=A.cd;p.abT=0;p.vx*=0.2;p.jetT=0;say('in de schelp','#e8d8a0');}
@@ -903,7 +904,7 @@ function drawAbilityFx(){const ppm=W/viewW,sx=x=>W/2+(x-camX)*ppm,sy=y=>H/2+(y-c
  for(const k of INK){const a=Math.min(0.85,k.t/2.5);for(let i=0;i<9;i++){const ang=i*0.7+k.R,rr=k.r*(0.35+0.4*h2(i,Math.round(k.R*10))),cx=sx(k.x+Math.cos(ang)*k.r*0.45),cy=sy(k.y+Math.sin(ang)*k.r*0.35);Pixelkit.pxEll(ctx,cx,cy,rr*ppm,rr*ppm,`rgba(14,10,20,${a*0.45})`);}}
  if(SNAP){ctx.strokeStyle=`rgba(230,240,240,${SNAP.t*3})`;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(sx(SNAP.x0),sy(SNAP.y0));ctx.lineTo(sx(SNAP.x1),sy(SNAP.y1));ctx.stroke();}
  const p=player;if(!p||!p.alive||state!=='play')return;
- if((p.buried&&(p.sp==='protospinax'||p.lurk))||(p.sp==='coro'&&p.abT>0)){for(const e of markTargets(p)){const x=sx(e.x),y=sy(e.y)-len(e)*ppm*0.35-8;if((T*4|0)%2)continue;ctx.fillStyle='#ffe58a';ctx.beginPath();ctx.moveTo(x-5,y-6);ctx.lineTo(x+5,y-6);ctx.lineTo(x,y);ctx.fill();}}
+ if((p.buried&&(p.sp==='protospinax'||p.lurk))||(p.sp==='coro'&&p.abT>0)){for(const e of markTargets(p)){const x=sx(e.x),y=sy(e.y)-(e.sp?len(e)*ppm*0.35:(e.s||0)*ppm)-8;if((T*4|0)%2)continue;ctx.fillStyle='#ffe58a';ctx.beginPath();ctx.moveTo(x-5,y-6);ctx.lineTo(x+5,y-6);ctx.lineTo(x,y);ctx.fill();}}
  if(p.abT>0&&ABIL[p.sp]&&ABIL[p.sp].id==='speur'){for(const f of food){if(f.kind!=='z')continue;const d=Math.hypot(f.x-p.x,f.y-p.y);if(d>8)continue;const x=sx(f.x),y=sy(f.y),ph=(T*1.5+f.v)%1;Pixelkit.pxRing(ctx,x,y,3+ph*10,3+ph*10,`rgba(140,255,220,${0.8*(1-ph)})`);ctx.fillStyle='#b8ffe8';ctx.fillRect(x-1,y,3,1);}
   for(const e of ents){if(e===p||!(e.buried||inCover(e)))continue;if(Math.hypot(e.x-p.x,e.y-p.y)>8)continue;ctx.strokeStyle='#8affd0';ctx.strokeRect(sx(e.x)-len(e)*ppm*0.5,sy(e.y)-len(e)*ppm*0.15,len(e)*ppm,len(e)*ppm*0.3);}}}
 function inkTick(dt){for(const k of INK){k.t-=dt;k.r=Math.min(k.R,k.r+dt*k.R*1.5);}INK=INK.filter(k=>k.t>0);if(SNAP){SNAP.t-=dt;if(SNAP.t<=0)SNAP=null;}}
