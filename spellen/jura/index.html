@@ -531,7 +531,7 @@ const BEDP=[[0,-1.6],[5,-0.4],[9,0.6],[25,1.4],[60,2.2],[100,3.0],[130,3.8],[150
 function bedBase(x){if(x<=0)return BEDP[0][1];for(let i=0;i<BEDP.length-1;i++){const a=BEDP[i],b=BEDP[i+1];if(x<=b[0]){const t=sm((x-a[0])/(b[0]-a[0]));return a[1]+(b[1]-a[1])*t;}}return BEDP[BEDP.length-1][1];}
 const EST=145,estF=x=>ss(170,95,x),reefF=x=>Math.min(ss(118,168,x),ss(268,218,x));
 const MW=x=>[ss(118,172,x),ss(212,268,x),ss(358,420,x)];
-function bed(x){const b=bedBase(x),amp=Math.min(3,Math.max(0.12,b*0.07));return b+amp*((vn1(x/9+40)-0.5)*2)+Math.min(0.4,Math.max(0,b)*0.05)*(vn1(x*1.7+9)-0.5)+1.4*reefF(x)*(vn1(x*0.8+3)-0.5);}
+function bed(x){const b=bedBase(x),amp=Math.min(3,Math.max(0.12,b*0.07));return b+amp*((vn1(x/9+40)-0.5)*2)+Math.min(0.4,Math.max(0,b)*0.05)*(vn1(x*1.7+9)-0.5)+1.4*reefF(x)*(vn1(x*0.8+3)-0.5)+2.6*reefF(x)*(vn1(x*0.15+11)-0.5);}  // rif: ook grote heuvels en dalen
 const WC=[[0,[56,138,166]],[8,[36,108,138]],[20,[18,72,102]],[40,[8,40,62]],[60,[4,22,38]],[80,[2,12,22]]];
 function waterCol(d){if(d<=0)return WC[0][1];for(let i=0;i<WC.length-1;i++)if(d<=WC[i+1][0]){const f=(d-WC[i][0])/(WC[i+1][0]-WC[i][0]);return WC[i][1].map((v,k)=>v+(WC[i+1][1][k]-v)*f);}return WC[WC.length-1][1];}
 function att(d){d=Math.max(0,d);const dim=Math.exp(-d/90);return [(0.15+0.85*Math.exp(-d/10))*dim,(0.25+0.75*Math.exp(-d/32))*dim,(0.35+0.65*Math.exp(-d/60))*dim];}
@@ -662,9 +662,15 @@ function genDeco(){DECO=[];DRIFT=[];let seed=7;const R=()=>{seed=(seed*16807)%21
  // koraal: dicht op het rif, in groepjes, ook bovenop de rotsen
  const mkC=(x,y,s)=>{const k=Math.floor(R()*6);R();return {t:'coral',x,y,s,k,c:CKOL[k],vq:Math.floor(R()*4)};};
  for(let x=122;x<268;){const rf=reefF(x);x+=0.25+R()*(1.6-1.3*rf);if(R()>rf*0.95)continue;const n=1+Math.floor(R()*3*rf);for(let i=0;i<n;i++){const xx=x+(R()-0.5)*0.8,c=mkC(xx,bed(xx),(0.25+R()*0.9)*(0.6+0.6*rf));if(c.k===5)c.s*=1.3;if(c.k===2||c.k===4)c.s*=0.7;DECO.push(c);}}
+ // koraaltorens: een groot koraal als voet met kleinere erbovenop, soms twee verdiepingen
+ const top=(c,u)=>{const hf=[0.56,0.8,0.75,0.66,0.75,0.95][c.k];return c.s*hf*Math.sqrt(Math.max(0,1-4*u*u))*0.9;};
+ for(let x=135;x<255;){x+=4+R()*7;if(reefF(x)<0.6)continue;const base=mkC(x,bed(x),1.3+R()*1.0);base.k=R()<0.6?0:3;base.c=CKOL[base.k];base.cor=[];DECO.push(base);
+  const n=2+Math.floor(R()*3);for(let i=0;i<n;i++){const u=(R()-0.5)*0.75,c=mkC(0,0,base.s*(0.3+R()*0.3));c._u=u;c._dy=top(base,u)-base.s*0.03;base.cor.push(c);
+   if(c.k===0&&R()<0.6){const c2=mkC(0,0,c.s*(0.5+R()*0.3));c2._u=u+(R()-0.5)*0.2*c.s/base.s;c2._dy=c._dy+top(c,0)*0.95;base.cor.push(c2);}}}
  for(const d of DECO){if(d.t!=='rock'||reefF(d.x)<0.3)continue;d.cor=[];const n=1+Math.floor(R()*3);for(let i=0;i<n;i++){const u=(R()-0.5)*0.7,c=mkC(d.x+u*d.s,0,d.s*(0.25+R()*0.35));c._u=u;d.cor.push(c);}}
- const ANCH={rock:0.42,sponge:0.25};for(const d of DECO){const h=ANCH[d.t];if(h)d.y=Math.max(bed(d.x),bed(d.x-h*d.s),bed(d.x+h*d.s));}  // op het diepste punt onder de voet
- genWorldDeco(R);for(const d of DECO){const h={oyster:0.4,seep:0.4}[d.t];if(h)d.y=Math.max(bed(d.x),bed(d.x-h*d.s),bed(d.x+h*d.s));}DECO.sort((a,b)=>a.x-b.x);for(const d of DECO)if(d.cor)for(const q of d.cor)q.y=d.y-d.s*0.62*0.92*Math.sqrt(Math.max(0,1-4*q._u*q._u))+d.s*0.04;algRecalc();}  // koraal op de bolling van de rots
+ const ANCH={rock:0.42,sponge:0.25,coral:0.3};for(const d of DECO){const h=ANCH[d.t];if(h)d.y=Math.max(bed(d.x),bed(d.x-h*d.s),bed(d.x+h*d.s));}  // op het diepste punt onder de voet
+ genWorldDeco(R);for(const d of DECO){const h={oyster:0.4,seep:0.4}[d.t];if(h)d.y=Math.max(bed(d.x),bed(d.x-h*d.s),bed(d.x+h*d.s));}DECO.sort((a,b)=>a.x-b.x);for(const d of DECO)if(d.cor)for(const q of d.cor){q.x=d.x+q._u*d.s;q.y=d.t==='coral'?d.y-q._dy:d.y-d.s*0.62*0.92*Math.sqrt(Math.max(0,1-4*q._u*q._u))+d.s*0.04;}
+ TOWERS=[];for(const d of DECO){if(!d.cor||!d.cor.length)continue;let top=d.y-d.s*0.55;for(const q of d.cor)top=Math.min(top,q.y-q.s*0.6);TOWERS.push({x:d.x,top,base:d.y,w:d.s*0.45});}/* koraaltorens en begroeide rotsen: een thuis voor rifdieren */algRecalc();}  // koraal op de bolling van de rots
 function algRecalc(){ALGH.fill(1e9);for(const d of DECO)if(d.t==='alga'||d.t==='chara'){const i=Math.floor(d.x);ALGH[i]=Math.min(ALGH[i],d.y-d.s*(0.4+0.6*d.hp/d.max));}}
 function inCover(e){if(e.fgHide||inAlgae(e)||inCave(e))return true;for(const d of DRIFT){if(Math.abs(e.x-d.x)>d.L)continue;for(const s of d.st)if(Math.abs(e.x-(d.x+s.dx))<0.6+len(e)*0.3&&e.y<s.l+0.4)return true;}return false;}
 function inAlgae(e){const i=Math.floor(e.x);if(i<0||i>519||ALGH[i]>1e8)return false;return e.y>ALGH[i]+len(e)*0.2;}
@@ -716,7 +722,7 @@ function drawDeco(sx,sy,ppm,ppmT){const x0=camX-viewW*0.6-3,x1=camX+viewW*0.6+3,
    const c=bakeX('Z',d.v.toFixed(2),0,b,()=>{const o=logSprite(b,thb,d.v,{sunk:true,tilt});const cv=o.im.canvas();cv._o=o;return cv;});if(!c)continue;
    const w=Math.round(c.width*k),h=Math.round(c.height*k);fgx.drawImage(c,Math.round(X-w/2),Math.round(Y-(c._o.cy+thb*0.25)*k),w,h);continue;}
   if(d.t==='rock'){const px=Math.round(d.s*ppmT);if(px<3)continue;const c=bakeRock(Math.min(px,520),d.v);if(!c)continue;const k=scl*px/Math.min(px,520);fgx.drawImage(c,Math.round(X-c.width*k/2),Math.round(Y-(c.height-(c._e||0))*k+2*k),Math.round(c.width*k),Math.round(c.height*k));if(d.cor)for(const q of d.cor)drawCoral(q,sx(q.x),sy(q.y),ppmT,scl);}  // koraal bovenop de rots
-  else if(d.t==='coral')drawCoral(d,X,Y,ppmT,scl);
+  else if(d.t==='coral'){drawCoral(d,X,Y,ppmT,scl);if(d.cor)for(const q of d.cor)drawCoral(q,sx(q.x),sy(q.y),ppmT,scl);}
   else if(d.t==='sponge'){const px=Math.round(d.s*ppmT);if(px<3)continue;const f=Math.round(4*d.hp/d.max)/4;const c=bakeSponge(Math.min(px,400),d.v,Math.max(0.25,f));if(!c)continue;const k=scl*px/Math.min(px,400);fgx.drawImage(c,Math.round(X-c.width*k/2),Math.round(Y-c.height*k+2*k),Math.round(c.width*k),Math.round(c.height*k));}
   else if(d.t==='alga'){const hgt=d.s*(0.4+0.6*d.hp/d.max)*ppm,wd=Math.max(1,Math.round(0.022*ppm)),seg=Math.max(1,Math.round(wd*1.5));if(hgt<2)continue;
    for(let k=0;k<3;k++){const off=(k-1)*0.06*ppm,hk=hgt*(0.7+0.3*h2(k,Math.round(d.v*99)));for(let yy=0;yy<hk;yy+=seg){const t=yy/hk,sw=Math.sin(T*1.1+d.x*2+k+t*2.5)*t*t*0.12*ppm+Math.sin(T*0.5+d.x)*t*0.05*ppm;
@@ -1095,7 +1101,7 @@ function updBelem(e,dt){const L=len(e);e.inkCd=Math.max(0,(e.inkCd||0)-dt);e.cd=
  if(e.tgt&&e.cd<=0&&hungry(e)){const q=e.tgt;e.dir=q.x>e.x?1:-1;if(e.burst<=0&&Math.hypot(q.x-e.x,q.y-e.y)<L*3)e.burst=0.7;
   steer(e,q.x,q.y,e.burst>0?L*8:L*1.5,e.burst>0?7:2,dt);syncHd(e);const [mx,my]=mouth(e);if(Math.hypot(q.x-mx,q.y-my)<L*0.25+len(q)*0.3){killEnt(q,e);e.cd=6;e.tgt=null;e.hunger=0;}else if(e.burst<=0&&Math.random()<dt*0.3)e.cd=1.5;return;}
  if(follow(e,dt))return;cruise(e,dt,modeTick(e,dt));}
-function updBottom(e,dt){const th=findThreat(e);if(th){flee(e,th,SPEC[e.sp].spd[e.st]*2,dt);faceV(e,0.04);syncHd(e);return;}if(follow(e,dt))return;const f=modeTick(e,dt);cruise(e,dt,f);if(e.rest){e.vx*=0.95;}}
+function updBottom(e,dt){const th=findThreat(e);if(th){flee(e,th,SPEC[e.sp].spd[e.st]*2,dt);faceV(e,0.04);syncHd(e);return;}if(follow(e,dt))return;if(homeTick(e,dt))return;const f=modeTick(e,dt);cruise(e,dt,f);if(e.rest){e.vx*=0.95;}}
 function updAmbush(e,dt){const S=SPEC[e.sp],L=len(e),sp=S.spd[e.st];e.cd=Math.max(0,e.cd-dt);e.burst=Math.max(0,e.burst-dt);hungerTick(e,dt);
  const th=findThreat(e);if(th){e.buried=false;e.bt=0;flee(e,th,sp*2,dt);faceV(e,0.04);syncHd(e);return;}
  if(e.burst>0&&e.tgt&&e.tgt.alive){const q=e.tgt;steer(e,q.x,q.y,sp*S.spr,9,dt);faceV(e,0.02);syncHd(e);const [mx,my]=mouth(e);if(Math.hypot(q.x-mx,q.y-my)<L*0.15+len(q)*0.35){killEnt(q,e);e.tgt=null;e.cd=5;e.hunger=0;}return;}
@@ -1112,7 +1118,15 @@ function updPtero(e,dt){const sp=5;hungerTick(e,dt);e.cd=Math.max(0,(e.cd||0)-dt
   if(e.y>1.2||e.mt>2.2||!q||!q.alive){e.mode='climb';e.tgt=null;}}
  else if(e.mode==='climb'){steer(e,e.x+e.dir*6,e.alt,6,3,dt);if(e.y<e.alt*0.7){e.mode='fly';e.cd=6;}}
  if(e.mode!=='dive')faceV(e,0.3);}
-function updDrift(e,dt){const th=findThreat(e);if(th){flee(e,th,SPEC[e.sp].spd[e.st]*SPEC[e.sp].spr,dt);e.dir=th.x>e.x?1:-1;syncHd(e);return;}if(follow(e,dt))return;cruise(e,dt,modeTick(e,dt));}
+/* rifdieren hebben een thuis: ze blijven rond een koraaltoren of rots en zwerven af en toe naar de volgende */
+var TOWERS;  // gevuld door genDeco
+const HOMEC={ammo:{rx:[0.15,0.7],f:[-0.35,0.55],v:0.6},coro:{rx:[0.4,1.6],f:[-1.6,-0.4],v:0.5},dap:{rx:[0.1,0.9],f:[-0.5,0.2],v:0.55},kreeft:{rx:[0.05,0.5],f:[1,1],v:0.6,foot:true}};
+function homeTick(e,dt){const C=HOMEC[e.sp];if(!C||reefF(e.x)<0.25||!TOWERS||!TOWERS.length)return false;
+ e.hmT=(e.hmT||0)-dt;if(!e.hm||e.hmT<=0||Math.abs(e.hm.x-e.x)>18){let best=null,bd=1e9;for(const t of TOWERS){const d=Math.abs(t.x-e.x)+(e.hm===t?6:0)+Math.random()*4;if(d<bd&&d<16){bd=d;best=t;}}e.hm=best;e.hmT=20+Math.random()*30;e.hrx=C.rx[0]+Math.random()*(C.rx[1]-C.rx[0]);e.hf=C.f[0]+Math.random()*(C.f[1]-C.f[0]);e.hph=Math.random()*6.28;if(!best)return false;}
+ const t=e.hm,S=SPEC[e.sp],sp=S.spd[e.st]*C.v;e.hph+=dt*sp/(t.w+e.hrx+0.3)*(e.hdir||(e.hdir=Math.random()<0.5?-1:1));
+ const tx=t.x+Math.cos(e.hph)*(t.w+e.hrx),ty=C.foot?bed(tx)-len(e)*0.3:Math.min(bed(tx)-len(e)*1.2,t.top+(t.base-t.top)*e.hf+Math.sin(e.hph*1.7)*0.12);
+ const d=Math.hypot(tx-e.x,ty-e.y);steer(e,tx,ty,Math.min(S.spd[e.st],sp*(0.4+d)),1.2/(1+len(e)*0.1),dt);faceV(e,0.03);syncHd(e);return true;}
+function updDrift(e,dt){const th=findThreat(e);if(th){flee(e,th,SPEC[e.sp].spd[e.st]*SPEC[e.sp].spr,dt);e.dir=th.x>e.x?1:-1;syncHd(e);return;}if(follow(e,dt))return;if(homeTick(e,dt))return;cruise(e,dt,modeTick(e,dt));}
 function updHunter(e,dt){if(e.sp==='croc'){if(bed(e.x)<0.1){if(LIGHT<0.5||hungry(e)||e.kid){e.vx=SPEC.croc.spd[e.st]*0.3;e.dir=1;}else{e.vx*=0.8;modeTick(e,dt);}return;}
   if(LIGHT>0.6&&e.rest&&e.x<70&&!hungry(e)&&!e.kid){steer(e,3,0.1,SPEC.croc.spd[e.st]*0.4,1,dt);faceV(e,0.05);modeTick(e,dt);return;}}const S=SPEC[e.sp],L=len(e),sp=S.spd[e.st];e.cd=Math.max(0,e.cd-dt);e.burst=Math.max(0,e.burst-dt);hungerTick(e,dt);
  if(S.air){if(e.y<L*0.3+0.05)e.air=Math.min(airMax(e),e.air+dt*airMax(e)/4);else e.air-=dt*(e.burst>0?3:e.rest?0.5:1);if(e.air<airMax(e)*0.15)e.surf=true;
