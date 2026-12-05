@@ -673,6 +673,7 @@ function genDeco(){DECO=[];DRIFT=[];let seed=7;const R=()=>{seed=(seed*16807)%21
  for(const d of DECO){if(d.t!=='rock'||reefF(d.x)<0.3)continue;d.cor=[];const n=1+Math.floor(R()*3);for(let i=0;i<n;i++){const u=(R()-0.5)*0.7,c=mkC(d.x+u*d.s,0,d.s*(0.25+R()*0.35));c._u=u;d.cor.push(c);}}
  const ANCH={rock:0.42,sponge:0.25,coral:0.3,stronk:0.2};for(const d of DECO){const h=ANCH[d.t];if(h)d.y=Math.max(bed(d.x),bed(d.x-h*d.s),bed(d.x+h*d.s));}  // op het diepste punt onder de voet
  genWorldDeco(R);for(const d of DECO){const h={oyster:0.4,seep:0.4}[d.t];if(h)d.y=Math.max(bed(d.x),bed(d.x-h*d.s),bed(d.x+h*d.s));}DECO.sort((a,b)=>a.x-b.x);for(const d of DECO)if(d.cor)for(const q of d.cor){q.x=d.x+q._u*d.s;q.y=d.t==='coral'?d.y-q._dy:d.y-d.s*0.62*0.92*Math.sqrt(Math.max(0,1-4*q._u*q._u))+d.s*0.04;}
+ STUMPS=[];for(const d of DECO)if(d.t==='stronk')STUMPS.push({x:d.x,top:d.y-d.s*0.6,base:d.y,w:d.s*0.4});
  TOWERS=[];for(const d of DECO){if(!d.cor||!d.cor.length)continue;let top=d.y-d.s*0.55;for(const q of d.cor)top=Math.min(top,q.y-q.s*0.6);TOWERS.push({x:d.x,top,base:d.y,w:d.s*0.45});}/* koraaltorens en begroeide rotsen: een thuis voor rifdieren */algRecalc();}  // koraal op de bolling van de rots
 function algRecalc(){ALGH.fill(1e9);for(const d of DECO)if(d.t==='alga'||d.t==='chara'){const i=Math.floor(d.x);ALGH[i]=Math.min(ALGH[i],d.y-d.s*(0.4+0.6*d.hp/d.max));}}
 function inCover(e){if(e.fgHide||inAlgae(e)||inCave(e))return true;if(estF(e.x)>0.2)for(const d of decoNear(e.x,1.5))if(d.t==='stronk'&&Math.abs(d.x-e.x)<d.s*0.55&&e.y>d.y-d.s*0.45&&len(e)<d.s*0.6)return true;/* tussen de wortels */for(const d of DRIFT){if(Math.abs(e.x-d.x)>d.L)continue;for(const s of d.st)if(Math.abs(e.x-(d.x+s.dx))<0.6+len(e)*0.3&&e.y<s.l+0.4)return true;}return false;}
@@ -704,8 +705,8 @@ function coralSprite(px,kind,ci,v){const pal=KOR[ci],sd=Math.round(v*997),sc=Mat
  const im=S.render();for(const [x,y,w] of tops){if(tube){for(let xx=-w*0.6;xx<=w*0.6;xx++)im.put(x+xx,y,pal[0]);}else im.put(x+w*0.3,y-w*0.6,pal[5]);}  // donkere openingen / lichte topjes
  return im.canvas();}
 /* stronk met wortels die als bogen de modder in gaan: schuilplek voor kleine vissen */
-function stumpSprite(px,v){const sd=Math.round(v*991),th=Math.max(3,px*0.16),hS=px*(0.45+0.35*v),W2=Math.round(px*1.5)+4,H2=Math.round(hS+px*0.08)+4,cx=W2/2,by=H2-2,S=Sprite(W2,H2);
- const L=S.layer({ramps:[RAMP_WORTEL],R:Math.max(1.5,th*0.35),spec:0.15,ipat:(x,y)=>h2(x>>1,y)>0.82?-1:0});
+function stumpSprite(px,v,rmp){const sd=Math.round(v*991),th=Math.max(3,px*0.16),hS=px*(0.45+0.35*v),W2=Math.round(px*1.5)+4,H2=Math.round(hS+px*0.08)+4,cx=W2/2,by=H2-2,S=Sprite(W2,H2);
+ const L=S.layer({ramps:[rmp||RAMP_WORTEL],R:Math.max(1.5,th*0.35),spec:0.15,ipat:(x,y)=>h2(x>>1,y)>0.82?-1:0});
  const top=[];for(let i=0;i<=6;i++)top.push([cx-th/2+th*i/6,by-hS+(h2(i,sd)-0.3)*th*1.2]);L.poly([[cx-th*0.6,by],...top,[cx+th*0.6,by]],false);  // stronk met gebroken rand
  const n=7+Math.floor(v*5);for(let k=0;k<n;k++){const side=k%2?1:-1,y0=by-hS*(0.08+0.4*h2(k,sd+1)),ex=cx+side*px*(0.25+0.45*h2(k,sd+2)),bul=px*(0.08+0.12*h2(k,sd+3)),w0=th*(0.28+0.12*h2(k,sd+4));let px0=cx+side*th*0.3,py0=y0;
   for(let q=1;q<=8;q++){const t=q/8,x1=cx+side*th*0.3+(ex-cx-side*th*0.3)*t,y1=y0+(by-y0)*t*t-Math.sin(t*Math.PI)*bul,w=Math.max(0.6,w0*(1-t*0.7)),dx=y1-py0,dy=px0-x1,dl=Math.hypot(dx,dy)||1;L.poly([[px0-dx/dl*w,py0-dy/dl*w],[x1-dx/dl*w,y1-dy/dl*w],[x1+dx/dl*w,y1+dy/dl*w],[px0+dx/dl*w,py0+dy/dl*w]],false);px0=x1;py0=y1;}}
@@ -1110,7 +1111,7 @@ function updSchoolFish(e,dt){const s=e.school,L=len(e),base=SPEC.lepto.spd[e.st]
  if(n){fx+=cx/n*0.9/L*0.15;fy+=cy/n*0.9/L*0.15;fx+=ax/n*0.6;fy+=ay/n*0.6;}
  const dx=s.tx-e.x,dy=s.ty-e.y,d=Math.hypot(dx,dy)||1;fx+=dx/d*0.4;fy+=dy/d*0.4;fx+=Math.cos(T*0.3+s.tx)*0.2;
  const fm=Math.hypot(fx,fy)||1,spd=fl?SPEC.lepto.spd[e.st]*2:base;e.vx+=(fx/fm*spd-e.vx)*Math.min(1,dt*(fl?5:1.5));e.vy+=(fy/fm*spd*0.5-e.vy)*Math.min(1,dt*(fl?5:1.5));faceV(e,0.03);}
-function updSchools(dt){for(const s of schools){if(s.follow){if(!s.follow.alive||s.follow!==player){s.follow=null;}else{s.tx=s.follow.x+s.follow.vx*0.6;s.ty=s.follow.y+s.follow.vy*0.3;s.t=1;continue;}}s.t-=dt;if(s.t<=0){s.t=6+Math.random()*8;s.tx=cl(s.tx+(Math.random()-0.5)*(s.kids?3:8),2,WORLD.w-2);s.tx=Math.min(s.tx,325);s.ty=cl(s.ty+(Math.random()-0.5)*(s.kids?2:5),Math.min(1,bed(s.tx)*0.3),Math.max(0.6,Math.min(14,bed(s.tx)-1)));}}}
+function updSchools(dt){for(const s of schools){if(s.follow){if(!s.follow.alive||s.follow!==player){s.follow=null;}else{s.tx=s.follow.x+s.follow.vx*0.6;s.ty=s.follow.y+s.follow.vy*0.3;s.t=1;continue;}}s.t-=dt;if(s.t<=0){s.t=6+Math.random()*8;s.tx=cl(s.tx+(Math.random()-0.5)*(s.kids?3:8),2,WORLD.w-2);s.tx=Math.min(s.tx,325);s.ty=cl(s.ty+(Math.random()-0.5)*(s.kids?2:5),Math.min(1,bed(s.tx)*0.3),Math.max(0.6,Math.min(14,bed(s.tx)-1)));if(STUMPS&&estF(s.tx)>0.4&&Math.random()<0.6){let b=null,bd=12;for(const t of STUMPS){const d=Math.abs(t.x-s.tx);if(d<bd){bd=d;b=t;}}if(b){s.tx=b.x+(Math.random()-0.5)*b.w*3;s.ty=cl(b.top-0.2+Math.random()*0.5,0.4,bed(s.tx)-0.3);}}}}}  // estuarium: scholen bij de wortels
 function hungerTick(e,dt){const B=BEH[e.sp];if(e.hunger===undefined)e.hunger=Math.random();e.hunger=Math.min(1,e.hunger+dt*(B?B.hr:1/40));}
 function updBelem(e,dt){const L=len(e);e.inkCd=Math.max(0,(e.inkCd||0)-dt);e.cd=Math.max(0,e.cd-dt);e.burst=Math.max(0,e.burst-dt);hungerTick(e,dt);
  const th=findThreat(e);if(th){if(!(e.inkCd>0)&&Math.hypot(th.x-e.x,th.y-e.y)<len(th)*1.2+0.3){spawnInk(e.x,e.y,Math.max(0.3,len(e)*2.2));e.inkCd=8;if(th.tgt===e){th.tgt=null;th.cd=2;}}flee(e,th,SPEC.belem.spd[e.st]*2.4,dt);e.dir=th.x>e.x?1:-1;syncHd(e);return;}
@@ -1136,10 +1137,10 @@ function updPtero(e,dt){const sp=5;hungerTick(e,dt);e.cd=Math.max(0,(e.cd||0)-dt
  else if(e.mode==='climb'){steer(e,e.x+e.dir*6,e.alt,6,3,dt);if(e.y<e.alt*0.7){e.mode='fly';e.cd=6;}}
  if(e.mode!=='dive')faceV(e,0.3);}
 /* rifdieren hebben een thuis: ze blijven rond een koraaltoren of rots en zwerven af en toe naar de volgende */
-var TOWERS;  // gevuld door genDeco
-const HOMEC={ammo:{rx:[0.15,0.7],f:[-0.35,0.55],v:0.6},coro:{rx:[0.4,1.6],f:[-1.6,-0.4],v:0.5},dap:{rx:[0.1,0.9],f:[-0.5,0.2],v:0.55},kreeft:{rx:[0.05,0.5],f:[1,1],v:0.6,foot:true}};
-function homeTick(e,dt){const C=HOMEC[e.sp];if(!C||reefF(e.x)<0.25||!TOWERS||!TOWERS.length)return false;
- e.hmT=(e.hmT||0)-dt;if(!e.hm||e.hmT<=0||Math.abs(e.hm.x-e.x)>18){let best=null,bd=1e9;for(const t of TOWERS){const d=Math.abs(t.x-e.x)+(e.hm===t?6:0)+Math.random()*4;if(d<bd&&d<16){bd=d;best=t;}}e.hm=best;e.hmT=20+Math.random()*30;e.hrx=C.rx[0]+Math.random()*(C.rx[1]-C.rx[0]);e.hf=C.f[0]+Math.random()*(C.f[1]-C.f[0]);e.hph=Math.random()*6.28;if(!best)return false;}
+var TOWERS,STUMPS;  // gevuld door genDeco
+const HOMEC={lepid:{rx:[0.2,1.0],f:[0.1,0.6],v:0.5,est:true},ammo:{rx:[0.15,0.7],f:[-0.35,0.55],v:0.6},coro:{rx:[0.4,1.6],f:[-1.6,-0.4],v:0.5},dap:{rx:[0.1,0.9],f:[-0.5,0.2],v:0.55},kreeft:{rx:[0.05,0.5],f:[1,1],v:0.6,foot:true}};
+function homeTick(e,dt){const C=HOMEC[e.sp];if(!C)return false;const TW=C.est?STUMPS:TOWERS;if(!TW||!TW.length||(C.est?estF(e.x)<0.3:reefF(e.x)<0.25))return false;
+ e.hmT=(e.hmT||0)-dt;if(!e.hm||e.hmT<=0||Math.abs(e.hm.x-e.x)>18){let best=null,bd=1e9;for(const t of TW){const d=Math.abs(t.x-e.x)+(e.hm===t?6:0)+Math.random()*4;if(d<bd&&d<16){bd=d;best=t;}}e.hm=best;e.hmT=20+Math.random()*30;e.hrx=C.rx[0]+Math.random()*(C.rx[1]-C.rx[0]);e.hf=C.f[0]+Math.random()*(C.f[1]-C.f[0]);e.hph=Math.random()*6.28;if(!best)return false;}
  const t=e.hm,S=SPEC[e.sp],sp=S.spd[e.st]*C.v;e.hph+=dt*sp/(t.w+e.hrx+0.3)*(e.hdir||(e.hdir=Math.random()<0.5?-1:1));
  const tx=t.x+Math.cos(e.hph)*(t.w+e.hrx),ty=C.foot?bed(tx)-len(e)*0.3:Math.min(bed(tx)-len(e)*1.2,t.top+(t.base-t.top)*e.hf+Math.sin(e.hph*1.7)*0.12);
  const d=Math.hypot(tx-e.x,ty-e.y);steer(e,tx,ty,Math.min(S.spd[e.st],sp*(0.4+d)),1.2/(1+len(e)*0.1),dt);faceV(e,0.03);syncHd(e);return true;}
@@ -1249,7 +1250,7 @@ function drawBG(){const ppm=W/viewW,vh=viewW*H/W,top=camY-vh/2,surfVis=top<0.6;
     if(d<s){if(d>=b){const gr=h2(Math.floor(cWx[x]*ppm),py);bg32[i]=d<b+0.06?P32(70+gr*30,104+gr*30,40):P32(86+gr*18,70+gr*14,48+gr*10);continue;}bg32[i]=d>s-lineW?0xFFF5F0DC:0;continue;}
     if(d<b){const m3=cM3[x];if(m3>0.3&&b-d<4){const f=m3*(1-(b-d)/4)*0.6,c0=rowK[cEst[x]];bg32[i]=P32((c0&255)*(1-f)+6*f,((c0>>8)&255)*(1-f)+12*f,((c0>>16)&255)*(1-f)+8*f);}else bg32[i]=LON?depthPix(x,y,rowK[cEst[x]]):rowK[cEst[x]];if(surfVis){const ds=(d-s)*ppm;if(ds<SB)underSurf(i,x,y,ds,SB,cWx[x],cEst[x]/4,oZ,oE,oL);}continue;}
     const wx=cWx[x],dep=d-b,gr=h2(Math.floor(wx*ppm),py),q=vn2(wx*0.45,d*0.45)*0.8+gr*0.2;let m=0;if(q<cM1[x])m=1;if(q<cM2[x])m=2;if(q<cM3[x])m=3;let r,g,bl;
-    if(m===0){r=104;g=92;bl=68;if(gr>0.93){r-=24;g-=22;bl-=18;}}
+    if(m===0){r=104;g=92;bl=68;if(gr>0.93){r-=24;g-=22;bl-=18;}const ro=ss(48,14,wx)*(0.6+0.4*vn2(wx*0.8,d*1.5));if(ro>0.05){r+=40*ro;g-=6*ro;bl-=16*ro;}}  // roestrode modder bij de oever
     else if(m===1&&vn2(wx*0.7,d*0.9)>0.5+(1-reefF(wx))*0.4){const v=vn2(wx*3,d*3);r=92+v*40;g=90+v*34;bl=84+v*26;}
     else if(m===3){const lam=Math.sin(d*28+vn1(wx*0.5)*3)>0.55?10:0;r=30+lam;g=29+lam;bl=28+lam;if(dep*ppm<2.5&&gr>0.9){r=150;g=144;bl=126;}}
     else{const rp=cRip[x];r=150+rp*12;g=134+rp*10;bl=98+rp*6;}
@@ -1269,7 +1270,7 @@ function drawBG(){const ppm=W/viewW,vh=viewW*H/W,top=camY-vh/2,surfVis=top<0.6;
   bgx.putImageData(bgImg,0,0);}
  ctx.drawImage(bgCv,0,0);
  const rfC=reefF(camX),inten=Math.exp(-Math.max(0,camY)/(14+8*rfC))*LIGHT*(1+0.8*rfC);if(inten>0.03){ctx.save();ctx.globalCompositeOperation='lighter';
-  for(let k=0;k<7+Math.round(4*rfC);k++){const base=((k*137-camX*ppm*0.25)%(W+300)+W+300)%(W+300)-150,w=30+k%3*25,sw=Math.sin(T*0.4+k)*20;ctx.fillStyle=`rgba(120,190,200,${0.045*inten*(1-0.7*estF(camX))})`;
+  for(let k=0;k<7+Math.round(4*rfC);k++){const base=((k*137-camX*ppm*0.25)%(W+300)+W+300)%(W+300)-150,w=30+k%3*25,sw=Math.sin(T*0.4+k)*20;const eF=estF(camX);ctx.fillStyle=`rgba(${120+20*eF|0},${190+10*eF|0},${200-90*eF|0},${0.045*inten*(1-0.25*eF)*(eF>0.3?0.6+0.4*Math.sin(T*0.7+k*2.3):1)})`;  // estuarium: groenig, flakkerend licht door het bladerdak
    ctx.beginPath();ctx.moveTo(base+sw,0);ctx.lineTo(base+w+sw,0);ctx.lineTo(base+w+160,H);ctx.lineTo(base+100,H);ctx.fill();}ctx.restore();}}
 function drawEnts(){const ppm=W/viewW,ppmT=W/VIEWS[zoomLv],scl=ppm/ppmT;fgx.clearRect(0,0,W,H);
  const sx=x=>W/2+(x-camX)*ppm,sy=y=>H/2+(y-camY)*ppm,elek=player&&state==='play'&&SPEC[player.sp].sense==='elek';
@@ -1368,7 +1369,7 @@ function drawChoose(){ctx.fillStyle='#020a12b0';ctx.fillRect(0,0,W,H);txt('kies 
   const ex=[];if(S.sense&&S.sense!=='adem')ex.push(SENSE[S.sense]);if(S.bury)ex.push('ingraven');if(S.air)ex.push('adem halen');ex.forEach(t=>{txt(t,x+w/2,yy,t==='adem halen'?'#8ad8ff':'#ffe58a',2,'center');yy+=16;});
   if(ABIL[sp])txt('speciaal: '+ABIL[sp].name+(ABIL2[sp]?' + '+ABIL2[sp].name:''),x+w/2,y+h-26,'#e8a0ff',1,'center');txt(S.air?'levendbarend':'legt eitjes',x+w/2,y+h-14,'#7aa2b4',1,'center');});
  txt(isTouch?'tik op een groep of soort - tik nog eens om te starten':'pijltjes: kiezen   spatie: start   b: boekje',W/2,H-14,'#6f93a3',1,'center');}
-function render(){paintSky();drawBG();drawMist();drawBgDecor();drawCaustics();drawEnts();drawShrimps();drawFg();drawFx();drawAbilityFx();drawSnow();drawRain();drawMurk();drawDark();drawGlow();drawLightning();drawLateral();  // pixelkit:ui
+function render(){paintSky();drawBG();drawMist();drawLeaves();drawBgDecor();drawCaustics();drawEnts();drawShrimps();drawFg();drawFx();drawAbilityFx();drawSnow();drawRain();drawMurk();drawDark();drawGlow();drawLightning();drawLateral();  // pixelkit:ui
  if(state==='title'){panel([['jura','#ffe58a',5],['proef - werkversie','#9fc4d4'],[''],['kies een soort en overleef de voedselketen','#e8f4f8'],[isTouch?'links slepen: zwemmen   rechts tikken: hap':'pijltjes: zwemmen  spatie: hap  x: speciaal  e: leggen','#cfe4ec'],['eet, word groot, krijg jongen','#cfe4ec'],[isTouch?'':'p: pauze  esc: andere soort  m: geluid  f: volscherm','#6f93a3'],[''],[isTouch?'tik om verder te gaan':'spatie = verder','#ffe58a']],70);return;}
  if(state==='choose'){drawChoose();if(bookOn)drawBook();if(cardOn)drawCard(cardOn);return;}
  drawHUD();drawWorldHUD();
@@ -1535,6 +1536,11 @@ function curAt(x,y){let v=0;for(const c of CUR){const fx=Math.min(ss(c.x0,c.x0+1
 /* nevel boven het estuarium: 's ochtends en bij weinig wind, overdag trekt hij weg */
 var MISTC=null,MISTI=null;
 function mistAmt(){const p=(dayT%360)/360;const t=p>0.6?(p<0.88?0.35:0.35+0.65*ss(0.88,0.95,p)):ss(0.22,0.06,p);return t*(1-WX.v);}
+/* gele ginkgoblaadjes en takjes die op het water drijven, van onderen gezien */
+var LEAVES=null;
+function drawLeaves(){const ppm=W/viewW,yH=H/2+(0-camY)*ppm;if(yH<-10||yH>H+10||ppm<20)return;if(!LEAVES){LEAVES=[];for(let i=0;i<230;i++)LEAVES.push({x:8+h2(i,1)*150,v:h2(i,2),k:h2(i,3)<0.75?'ginkgo':'tak'});}
+ for(const l of LEAVES){const x=((l.x+T*(0.04+0.04*l.v)-8)%150+150)%150+8,f=estF(x);if(f<0.3)continue;const X=W/2+(x-camX)*ppm;if(X<-20||X>W+20)continue;const r=Math.max(2,0.085*ppm*(0.7+0.6*l.v)),b=Math.min(60,Math.round(r*2.4)),c=bakeX('LF',l.k+(l.v*4|0),0,b,()=>{const S=Sprite(b+4,b+4);shellLayer(S,l.k,b/2+2,b/2+2,b*0.4,l.v);return S.render().canvas();});if(!c)continue;
+  const Y=H/2+(waveAt(x)-camY)*ppm,k=r*2.4/b;ctx.drawImage(c,Math.round(X-c.width*k/2),Math.round(Y-c.height*k*0.35),Math.round(c.width*k),Math.round(c.height*k));}}
 function drawMist(){const ppm=W/viewW,yH=Math.round(H/2+(0-camY)*ppm);if(yH<0||yH>H+10)return;const amt=mistAmt();if(amt<0.03)return;
  const x0=camX-viewW/2,x1=camX+viewW/2;if(estF(x0)<0.02&&estF(x1)<0.02)return;
  const MH=Math.round(cl(2.2*ppm,24,100)),y0=Math.max(0,yH-MH);const hh=Math.min(H,yH+2)-y0;if(hh<=0)return;
@@ -1759,6 +1765,12 @@ var FGI=null,FGC=new Map();
 /* voorgrond: donker (dichter bij de kijker, in de schaduw) maar met vorm, laagjes en licht van rechtsboven */
 const RAMP_FGR=ramp(['#04080b','#0b161b','#152429','#22363a','#34504f','#4c6a62'],7),RAMP_FGA=ramp(['#040a06','#0a1a0e','#132c18','#1e4224','#2e5c32','#44783e'],7),RAMP_FGS=ramp(['#0a0706','#17100c','#271c14','#3a2c1e','#52402a','#6c5838'],7),RAMP_FGM=ramp(['#0c1a0e','#1c3a1c','#2e5a28','#4a7a36'],4);
 /* voorgrond-koraal: een donker koraal op een donkere rots, zoals de zwarte rand vooraan in een rifplaatje */
+/* voorgrond in het estuarium: donkere stronk met wortels, of een bos paardenstaarten */
+function fgEst(t,px,v){let cv;if(t==='w')cv=stumpSprite(px,v,RAMP_FGS);else{const W2=Math.round(px*0.7)+4,H2=px+4,S=Sprite(W2,H2),L=S.layer({ramps:[RAMP_FGA],R:1.5,spec:0.2}),n=4+Math.floor(v*4),tips=[];
+  for(let k=0;k<n;k++){const x=2+W2*0.15+(W2-4)*0.7*h2(k,Math.round(v*99)),hh=(H2-4)*(0.5+0.5*h2(k,7)),w=Math.max(1.5,px*0.025),ln=(h2(k,3)-0.5)*px*0.12;L.poly([[x-w,H2-2],[x-w+ln,H2-2-hh],[x+w+ln,H2-2-hh],[x+w,H2-2]],false);tips.push([x,hh,w,ln]);}
+  const im=S.render();for(const [x,hh,w,ln] of tips){const ns=Math.round(hh/Math.max(4,px*0.07));for(let q=1;q<ns;q++){const t2=q/ns,yy=H2-2-hh*t2,xx=x+ln*t2;for(let o=-w*2.5;o<=w*2.5;o++)im.put(xx+o,yy,RAMP_FGA[o<0?1:2]);im.put(xx-w*2.5,yy+1,RAMP_FGA[1]);im.put(xx+w*2.5,yy+1,RAMP_FGA[2]);}im.put(x+ln,H2-2-hh-1,RAMP_FGA[3]);}cv=im.canvas();}
+ const W2=cv.width,H2=cv.height,D=cv.getContext('2d').getImageData(0,0,W2,H2).data,a=new Uint8Array(W2*H2);for(let i=0;i<W2*H2;i++)a[i]=D[i*4+3];const P2=PX(W2,H2);for(let y=0;y<H2;y++)for(let x=0;x<W2;x++){const i=(y*W2+x)*4;if(!D[i+3]||((x+y)&1)===0)continue;P2.put(x,y,[D[i],D[i+1],D[i+2]]);}
+ return {c:cv,cd:P2.done(),a,w:W2,h:H2};}
 function fgCoral(px,v){const rk=fgSprite('r',Math.round(px*0.8),v),cv=coralSprite(px,CKIND[Math.floor(v*6)%6],v<0.5?8:9,v),ch=Math.round(cv.height*0.85),W2=Math.max(rk.w,cv.width),H2=ch+Math.round(rk.h*0.6);
  const c=document.createElement('canvas');c.width=W2;c.height=H2;const g=c.getContext('2d');g.drawImage(rk.c,Math.round((W2-rk.w)/2),H2-rk.h);g.drawImage(cv,Math.round((W2-cv.width)/2),0);
  const D=g.getImageData(0,0,W2,H2).data,a=new Uint8Array(W2*H2);for(let i=0;i<W2*H2;i++)a[i]=D[i*4+3];const P2=PX(W2,H2);for(let y=0;y<H2;y++)for(let x=0;x<W2;x++){const i=(y*W2+x)*4;if(!D[i+3]||((x+y)&1)===0)continue;P2.put(x,y,[D[i],D[i+1],D[i+2]]);}
@@ -1788,9 +1800,9 @@ function fgSprite(t,px,v){const P=PX(Math.max(6,Math.round(px*(t==='a'?0.7:t==='
  const c=P.done(),a=new Uint8Array(W2*H2);for(let i=0;i<W2*H2;i++)a[i]=D[i*4+3];
  const P2=PX(W2,H2);for(let y=0;y<H2;y++)for(let x=0;x<W2;x++){const i=(y*W2+x)*4;if(!D[i+3])continue;if(((x+y)&1)===0)continue;P2.put(x,y,[D[i],D[i+1],D[i+2]]);}
  return {c,cd:P2.done(),a,w:W2,h:H2};}
-function drawFg(){const p=player;if(p)p.fgHide=null;if(viewW<5)return;if(!FGI){FGI=[];for(let u=150;u<240;){u+=4+h2(u*7|0,1)*6;const r=h2(u*7|0,2);FGI.push({u,t:r<0.3?'r':r<0.85?'k':'a',s:0.9+h2(u*7|0,3)*1.4,v:h2(u*7|0,4)});}}
+function drawFg(){const p=player;if(p)p.fgHide=null;if(viewW<5)return;if(!FGI){FGI=[];for(let u=24;u<138;){u+=5+h2(u*7|0,1)*7;const r=h2(u*7|0,2);FGI.push({u,t:r<0.55?'h':'w',s:(r<0.55?1.7:1.3)+h2(u*7|0,3)*1.4,v:h2(u*7|0,4)});}for(let u=150;u<240;){u+=4+h2(u*7|0,1)*6;const r=h2(u*7|0,2);FGI.push({u,t:r<0.3?'r':r<0.85?'k':'a',s:0.9+h2(u*7|0,3)*1.4,v:h2(u*7|0,4)});}}
  const ppm=W/viewW,kf=1.55,px0=p&&state==='play'?W/2+(p.x-camX)*ppm:-999,py0=p?H/2+(p.y-camY)*ppm:-999,tc=skyTint(),lt=[tc[0]*0.6+60,tc[1]*0.6+60,tc[2]*0.6+60];
- for(const f of FGI){if(dMask(f.u)<0.5)continue;const X=W/2+(f.u-camX)*ppm*kf,Yb=H/2+(bed(f.u)+0.3-camY)*ppm*kf,px=Math.round(f.s*ppm*kf);if(px<12||X+px<0||X-px>W||Yb-px>H||Yb<0)continue;const b=Math.min(px,420),fk=f.t+f.v.toFixed(2)+'|'+b;let o=FGC.get(fk);if(!o){if(bakesThisFrame>3)continue;bakesThisFrame++;o=f.t==='k'?fgCoral(b,f.v):fgSprite(f.t,b,f.v);FGC.set(fk,o);if(FGC.size>40)FGC.delete(FGC.keys().next().value);}
+ for(const f of FGI){if(dMask(f.u)<0.5)continue;const X=W/2+(f.u-camX)*ppm*kf,Yb=H/2+(bed(f.u)+0.3-camY)*ppm*kf,px=Math.round(f.s*ppm*kf);if(px<12||X+px<0||X-px>W||Yb-px>H||Yb<0)continue;const b=Math.min(px,420),fk=f.t+f.v.toFixed(2)+'|'+b;let o=FGC.get(fk);if(!o){if(bakesThisFrame>3)continue;bakesThisFrame++;o=f.t==='k'?fgCoral(b,f.v):f.t==='w'||f.t==='h'?fgEst(f.t,b,f.v):fgSprite(f.t,b,f.v);FGC.set(fk,o);if(FGC.size>40)FGC.delete(FGC.keys().next().value);}
   const k=px/b,w=o.w*k,h=o.h*k,x0=Math.round(X-w/2),y0=Math.round(Yb-h);if(x0>W||x0+w<0||y0>H||y0+h<0)continue;
   let hid=false;if(p&&px0>x0&&px0<x0+w){const L=len(p)*ppm*0.35;let n=0;for(const dx of [-L,0,L]){const sx=Math.floor((px0+dx*p.dir-x0)/k),sy=Math.floor((py0-y0)/k);if(sx>=0&&sy>=0&&sx<o.w&&sy<o.h&&o.a[sy*o.w+sx]>0)n++;}if(n>=2){hid=true;p.fgHide=f.t;}}
   const img=tinted(hid?o.cd:o.c,'fg'+f.t+f.v.toFixed(2)+b+(hid?'d':''),lt);ctx.drawImage(img,x0,y0,Math.round(w),Math.round(h));if(y0+h<H)ctx.drawImage(img,0,o.h-1,o.w,1,x0,Math.round(y0+h)-1,Math.round(w),H-Math.round(y0+h)+1);}}
