@@ -648,7 +648,7 @@ function genDeco(){DECO=[];DRIFT=[];let seed=7;const R=()=>{seed=(seed*16807)%21
  for(let x=135;x<WW-2;){const rf=reefF(x)>0.5;x+=rf?0.8+R()*2:6+R()*12;if(R()<(rf?0.8:0.3)){const s=rf?0.4+R()*1.8:0.25+R()*1.1;DECO.push({t:'rock',x,y:bed(x),s,v:R()});}}
  for(let x=140;x<390;){x+=3+R()*9;if(R()<0.55){const n=1+Math.floor(R()*4);for(let i=0;i<n;i++){const xx=x+(R()-0.5)*1.5;DECO.push({t:'sponge',x:xx,y:bed(xx),s:0.12+R()*0.3,v:R(),hp:5,max:5});}}}
  for(let x=100;x<290;){const b=bed(x),wq=Math.min(ss(100,140,x),ss(290,240,x))*(1-ss(14,22,b));x+=0.25+R()*0.8;if(R()<0.8*wq)DECO.push({t:'alga',x,y:bed(x),s:0.5+R()*1.5*Math.max(0.2,1-b/24),v:R(),hp:3,max:3});}
- for(let x=10;x<175;){const b=bed(x);x+=0.15+R()*0.5;const wq=(1-ss(130,175,x))*ss(8,16,x);if(b>0.3&&R()<0.75*wq)DECO.push({t:'chara',x,y:bed(x),s:Math.min(b*0.7,0.3+R()*0.8),v:R(),hp:3,max:3});}
+ for(let x=10;x<175;){const b=bed(x);x+=0.15+R()*0.5;const wq=(1-ss(130,175,x))*ss(8,16,x);if(b>0.3&&R()<0.95*wq)DECO.push({t:'chara',x,y:bed(x),s:Math.min(b*0.75,0.25+R()*R()*1.4),v:R(),hp:3,max:3});}
  for(let x=105;x<320;){x+=0.3+R()*1.1;const wq=Math.min(ss(105,150,x),ss(330,270,x));if(R()<0.7*wq)DECO.push({t:'tuft',x,y:bed(x),s:0.12+R()*0.4,v:R()});}
  for(let x=190;x<410;){x+=0.6+R()*3;const wq=Math.min(ss(185,235,x),ss(415,365,x));if(R()<0.6*wq){const n=1+Math.floor(R()*4);for(let k=0;k<n;k++){const xx=x+(R()-0.5)*1.2;DECO.push({t:'crin',x:xx,y:bed(xx),s:0.3+R()*0.8,v:R()});}}}
  for(let x=135;x<340;){x+=2+R()*7;if(R()<0.45){DECO.push({t:'oyster',x,y:bed(x),s:0.15+R()*0.3,v:R()});}}
@@ -659,6 +659,9 @@ function genDeco(){DECO=[];DRIFT=[];let seed=7;const R=()=>{seed=(seed*16807)%21
  for(let i=0;i<8;i++){const x=260+R()*250,L=3+R()*4,st=[];const n=2+Math.floor(R()*5);for(let k=0;k<n;k++)st.push({dx:(R()-0.5)*L*0.85,l:1.2+R()*3.2,v:R()});DRIFT.push({x,L,st,v:R(),ph:R()*6});}
  for(let x=150;x<505;){x+=18+R()*30;const L=2.5+R()*4.5;DECO.push({t:'sunk',x,y:bed(x),L,v:R()});}  // gezonken stammen
  for(let x=12;x<515;){const deep=x>410,rf=reefF(x);x+=deep?1.5+R()*4:0.5+R()*(2.5-1.5*rf);if(bed(x)<0.4)continue;const z=x<EST?'e':rf>0.4?'r':deep?'d':'p';if(R()<(deep?0.6:0.55+0.35*rf))DECO.push({t:'shells',x,y:bed(x),s:0.2+R()*(deep?0.4:0.6),v:R(),deep:z});}  // schelpenbedden, gruis en klein spul, per gebied
+ // estuarium: stronken met boogwortels, omgevallen stammen en paardenstaarten in het ondiepe water
+ for(let x=14;x<138;){x+=4+R()*8;const b=bed(x);if(b<0.7)continue;const r=R();if(r<0.6)DECO.push({t:'stronk',x,y:b,s:Math.min(b*0.9,0.8+R()*0.9),v:R()});else if(r<0.9)DECO.push({t:'sunk',x,y:b,L:2+R()*3.5,v:R()});}
+ for(let x=9;x<70;){x+=0.6+R()*2.2;const b=bed(x);if(b<0.3||b>2.4||R()>0.7*(1-ss(1.8,2.4,b)))continue;const n=2+Math.floor(R()*4);for(let i=0;i<n;i++){const xx=x+(R()-0.5)*0.6,bb=bed(xx);DECO.push({t:'plant',x:xx,y:bb,s:bb+0.25+R()*0.9,v:R(),k:0});}}
  // koraal: dicht op het rif, in groepjes, ook bovenop de rotsen
  const mkC=(x,y,s)=>{const k=Math.floor(R()*6);R();return {t:'coral',x,y,s,k,c:CKOL[k],vq:Math.floor(R()*4)};};
  for(let x=122;x<268;){const rf=reefF(x);x+=0.25+R()*(1.6-1.3*rf);if(R()>rf*0.95)continue;const n=1+Math.floor(R()*3*rf);for(let i=0;i<n;i++){const xx=x+(R()-0.5)*0.8,c=mkC(xx,bed(xx),(0.25+R()*0.9)*(0.6+0.6*rf));if(c.k===5)c.s*=1.3;if(c.k===2||c.k===4)c.s*=0.7;DECO.push(c);}}
@@ -668,11 +671,11 @@ function genDeco(){DECO=[];DRIFT=[];let seed=7;const R=()=>{seed=(seed*16807)%21
   const n=2+Math.floor(R()*3);for(let i=0;i<n;i++){const u=(R()-0.5)*0.75,c=mkC(0,0,base.s*(0.3+R()*0.3));c._u=u;c._dy=top(base,u)-base.s*0.03;base.cor.push(c);
    if(c.k===0&&R()<0.6){const c2=mkC(0,0,c.s*(0.5+R()*0.3));c2._u=u+(R()-0.5)*0.2*c.s/base.s;c2._dy=c._dy+top(c,0)*0.95;base.cor.push(c2);}}}
  for(const d of DECO){if(d.t!=='rock'||reefF(d.x)<0.3)continue;d.cor=[];const n=1+Math.floor(R()*3);for(let i=0;i<n;i++){const u=(R()-0.5)*0.7,c=mkC(d.x+u*d.s,0,d.s*(0.25+R()*0.35));c._u=u;d.cor.push(c);}}
- const ANCH={rock:0.42,sponge:0.25,coral:0.3};for(const d of DECO){const h=ANCH[d.t];if(h)d.y=Math.max(bed(d.x),bed(d.x-h*d.s),bed(d.x+h*d.s));}  // op het diepste punt onder de voet
+ const ANCH={rock:0.42,sponge:0.25,coral:0.3,stronk:0.2};for(const d of DECO){const h=ANCH[d.t];if(h)d.y=Math.max(bed(d.x),bed(d.x-h*d.s),bed(d.x+h*d.s));}  // op het diepste punt onder de voet
  genWorldDeco(R);for(const d of DECO){const h={oyster:0.4,seep:0.4}[d.t];if(h)d.y=Math.max(bed(d.x),bed(d.x-h*d.s),bed(d.x+h*d.s));}DECO.sort((a,b)=>a.x-b.x);for(const d of DECO)if(d.cor)for(const q of d.cor){q.x=d.x+q._u*d.s;q.y=d.t==='coral'?d.y-q._dy:d.y-d.s*0.62*0.92*Math.sqrt(Math.max(0,1-4*q._u*q._u))+d.s*0.04;}
  TOWERS=[];for(const d of DECO){if(!d.cor||!d.cor.length)continue;let top=d.y-d.s*0.55;for(const q of d.cor)top=Math.min(top,q.y-q.s*0.6);TOWERS.push({x:d.x,top,base:d.y,w:d.s*0.45});}/* koraaltorens en begroeide rotsen: een thuis voor rifdieren */algRecalc();}  // koraal op de bolling van de rots
 function algRecalc(){ALGH.fill(1e9);for(const d of DECO)if(d.t==='alga'||d.t==='chara'){const i=Math.floor(d.x);ALGH[i]=Math.min(ALGH[i],d.y-d.s*(0.4+0.6*d.hp/d.max));}}
-function inCover(e){if(e.fgHide||inAlgae(e)||inCave(e))return true;for(const d of DRIFT){if(Math.abs(e.x-d.x)>d.L)continue;for(const s of d.st)if(Math.abs(e.x-(d.x+s.dx))<0.6+len(e)*0.3&&e.y<s.l+0.4)return true;}return false;}
+function inCover(e){if(e.fgHide||inAlgae(e)||inCave(e))return true;if(estF(e.x)>0.2)for(const d of decoNear(e.x,1.5))if(d.t==='stronk'&&Math.abs(d.x-e.x)<d.s*0.55&&e.y>d.y-d.s*0.45&&len(e)<d.s*0.6)return true;/* tussen de wortels */for(const d of DRIFT){if(Math.abs(e.x-d.x)>d.L)continue;for(const s of d.st)if(Math.abs(e.x-(d.x+s.dx))<0.6+len(e)*0.3&&e.y<s.l+0.4)return true;}return false;}
 function inAlgae(e){const i=Math.floor(e.x);if(i<0||i>519||ALGH[i]>1e8)return false;return e.y>ALGH[i]+len(e)*0.2;}
 function decoNear(x,r){const o=[];for(const d of DECO){if(d.x<x-r)continue;if(d.x>x+r)break;o.push(d);}return o;}
 function nearRock(p){const L=len(p);if(reefF(p.x)>0.3&&p.y>bed(p.x)-L*0.6&&vn2(p.x*0.7,bed(p.x)*0.9)>0.48+(1-reefF(p.x))*0.5-0.1)return true;for(const d of decoNear(p.x,3)){if(d.t==='rock'&&Math.abs(d.x-p.x)<d.s*0.55+L*0.3&&p.y>d.y-d.s*0.65-L*0.3)return true;}return false;}
@@ -700,6 +703,13 @@ function coralSprite(px,kind,ci,v){const pal=KOR[ci],sd=Math.round(v*997),sc=Mat
   L.poly([[cx-w,H2-2],[cx-w+lean,H2-2-hh],[cx+w+lean,H2-2-hh],[cx+w,H2-2]],false);L.ell(cx+lean,H2-2-hh,w,w*(tube?0.5:1));tops.push([cx+lean,H2-2-hh,w]);}
  const im=S.render();for(const [x,y,w] of tops){if(tube){for(let xx=-w*0.6;xx<=w*0.6;xx++)im.put(x+xx,y,pal[0]);}else im.put(x+w*0.3,y-w*0.6,pal[5]);}  // donkere openingen / lichte topjes
  return im.canvas();}
+/* stronk met wortels die als bogen de modder in gaan: schuilplek voor kleine vissen */
+function stumpSprite(px,v){const sd=Math.round(v*991),th=Math.max(3,px*0.16),hS=px*(0.45+0.35*v),W2=Math.round(px*1.5)+4,H2=Math.round(hS+px*0.08)+4,cx=W2/2,by=H2-2,S=Sprite(W2,H2);
+ const L=S.layer({ramps:[RAMP_WORTEL],R:Math.max(1.5,th*0.35),spec:0.15,ipat:(x,y)=>h2(x>>1,y)>0.82?-1:0});
+ const top=[];for(let i=0;i<=6;i++)top.push([cx-th/2+th*i/6,by-hS+(h2(i,sd)-0.3)*th*1.2]);L.poly([[cx-th*0.6,by],...top,[cx+th*0.6,by]],false);  // stronk met gebroken rand
+ const n=7+Math.floor(v*5);for(let k=0;k<n;k++){const side=k%2?1:-1,y0=by-hS*(0.08+0.4*h2(k,sd+1)),ex=cx+side*px*(0.25+0.45*h2(k,sd+2)),bul=px*(0.08+0.12*h2(k,sd+3)),w0=th*(0.28+0.12*h2(k,sd+4));let px0=cx+side*th*0.3,py0=y0;
+  for(let q=1;q<=8;q++){const t=q/8,x1=cx+side*th*0.3+(ex-cx-side*th*0.3)*t,y1=y0+(by-y0)*t*t-Math.sin(t*Math.PI)*bul,w=Math.max(0.6,w0*(1-t*0.7)),dx=y1-py0,dy=px0-x1,dl=Math.hypot(dx,dy)||1;L.poly([[px0-dx/dl*w,py0-dy/dl*w],[x1-dx/dl*w,y1-dy/dl*w],[x1+dx/dl*w,y1+dy/dl*w],[px0+dx/dl*w,py0+dy/dl*w]],false);px0=x1;py0=y1;}}
+ const c=S.render().canvas();c._b=H2-by;return c;}
 const CKIND=['brein','tak','vinger','plaat','buis','waaier'];
 const CKOL=[3,0,2,1,6,5];  // één kleur per soort: hersen geel, vertakt roze, vinger paars, plaat oranje, buis blauwgroen, waaier rood
 function drawCoral(c,X,Y,ppmT,scl){const px=Math.round(c.s*ppmT);if(px<4)return;const b=Math.min(400,Math.max(8,Math.round(px/6)*6)),cv=bakeX('K',c.k+'_'+c.c+'_'+c.vq,0,b,()=>coralSprite(b,CKIND[c.k],c.c,c.vq/4+0.1));if(!cv)return;
@@ -712,7 +722,7 @@ function bakeSponge(px,v,f){return bakeX('S',v.toFixed(2)+'_'+f,0,px,()=>{const 
  const pal=v<0.5?ramp(['#3a2208','#6e4614','#a0702a','#cc9c44','#e8c470'],6):ramp(['#3a1408','#6e2e16','#a0502a','#c87a44','#e8a070'],6);
  S.layer({ramps:[pal],R:Math.max(1.5,w*0.15),spec:0.2,ipat:(x,y)=>(h2(x,y*3)>0.86?-2:0)}).poly(pts,true);const im=S.render();
  for(let x=-Math.round(w*0.25);x<=Math.round(w*0.25);x++)im.put(cx+x,h*(1-k)+4,pal[0].map(c=>c*0.45),0.8);return im.canvas();});}
-let SHQ=[];const SHW={rock:0.5,sponge:0.4,shells:0.55,sunk:0.5};  // schaduwrandje op de bodem onder dingen (breedte t.o.v. het ding)
+let SHQ=[];const SHW={rock:0.5,sponge:0.4,shells:0.55,sunk:0.5,stronk:0.9,coral:0.5};  // schaduwrandje op de bodem onder dingen (breedte t.o.v. het ding)
 function drawDeco(sx,sy,ppm,ppmT){const x0=camX-viewW*0.6-3,x1=camX+viewW*0.6+3,vh=viewW*H/W;SHQ=[];
  const scl=ppm/ppmT;
  for(const d of DECO){if(d.x<x0)continue;if(d.x>x1)break;const X=sx(d.x),Y=sy(d.y);if(Y<-20)continue;if(WDECO[d.t]){drawWDeco(d,X,Y,ppm,ppmT,scl);continue;}if(SHW[d.t]){const w=(d.t==='sunk'?d.L:d.s)*ppm*SHW[d.t];if(w>=3)SHQ.push([X,sy(bed(d.x)),w]);}
@@ -722,6 +732,7 @@ function drawDeco(sx,sy,ppm,ppmT){const x0=camX-viewW*0.6-3,x1=camX+viewW*0.6+3,
    const c=bakeX('Z',d.v.toFixed(2),0,b,()=>{const o=logSprite(b,thb,d.v,{sunk:true,tilt});const cv=o.im.canvas();cv._o=o;return cv;});if(!c)continue;
    const w=Math.round(c.width*k),h=Math.round(c.height*k);fgx.drawImage(c,Math.round(X-w/2),Math.round(Y-(c._o.cy+thb*0.25)*k),w,h);continue;}
   if(d.t==='rock'){const px=Math.round(d.s*ppmT);if(px<3)continue;const c=bakeRock(Math.min(px,520),d.v);if(!c)continue;const k=scl*px/Math.min(px,520);fgx.drawImage(c,Math.round(X-c.width*k/2),Math.round(Y-(c.height-(c._e||0))*k+2*k),Math.round(c.width*k),Math.round(c.height*k));if(d.cor)for(const q of d.cor)drawCoral(q,sx(q.x),sy(q.y),ppmT,scl);}  // koraal bovenop de rots
+  else if(d.t==='stronk'){const px=Math.round(d.s*ppmT);if(px<6)continue;const b=Math.min(360,Math.max(12,Math.round(px/8)*8)),c=bakeX('W',d.v.toFixed(2),0,b,()=>stumpSprite(b,d.v));if(!c)continue;const k=scl*px/b,w=Math.round(c.width*k),h=Math.round(c.height*k);fgx.drawImage(c,Math.round(X-w/2),Math.round(Y-h+(c._b+1)*k),w,h);}
   else if(d.t==='coral'){drawCoral(d,X,Y,ppmT,scl);if(d.cor)for(const q of d.cor)drawCoral(q,sx(q.x),sy(q.y),ppmT,scl);}
   else if(d.t==='sponge'){const px=Math.round(d.s*ppmT);if(px<3)continue;const f=Math.round(4*d.hp/d.max)/4;const c=bakeSponge(Math.min(px,400),d.v,Math.max(0.25,f));if(!c)continue;const k=scl*px/Math.min(px,400);fgx.drawImage(c,Math.round(X-c.width*k/2),Math.round(Y-c.height*k+2*k),Math.round(c.width*k),Math.round(c.height*k));}
   else if(d.t==='alga'){const hgt=d.s*(0.4+0.6*d.hp/d.max)*ppm,wd=Math.max(1,Math.round(0.022*ppm)),seg=Math.max(1,Math.round(wd*1.5));if(hgt<2)continue;
@@ -738,7 +749,11 @@ function drawDeco(sx,sy,ppm,ppmT){const x0=camX-viewW*0.6-3,x1=camX+viewW*0.6+3,
     SHR.push([Math.round(x),Math.round(y),Math.max(2,sz)]);}}}}
 function pxLine(x0,y0,x1,y1,w,col){fgx.fillStyle=col;const n=Math.max(1,Math.ceil(Math.hypot(x1-x0,y1-y0)/Math.max(1,w*0.7)));for(let i=0;i<=n;i++){const t=i/n;fgx.fillRect(Math.round(x0+(x1-x0)*t-w/2),Math.round(y0+(y1-y0)*t-w/2),w,w);}}
 function drawVeg(d,X,Y,ppm){const s=d.s*ppm,w=Math.max(1,Math.round(0.018*ppm));if(s<2)return;const sw=Math.sin(T*0.9+d.x*2.3);
- if(d.t==='chara'){for(let k=0;k<3;k++){const ox=(k-1)*0.05*ppm,hk=s*(0.6+0.4*h2(k,Math.round(d.v*90)));let px=X+ox,py=Y;const nodes=Math.max(2,Math.round(hk/(0.05*ppm)));for(let n=1;n<=nodes;n++){const t=n/nodes,nx=X+ox+sw*t*t*0.04*ppm,ny=Y-hk*t;pxLine(px,py,nx,ny,w,KL_CHARA[0]);if(ppm>40){const wl=Math.max(2,0.03*ppm*(1-t*0.5));pxLine(nx-wl,ny+wl*0.4,nx+wl,ny+wl*0.4,Math.max(1,w>>1),n%2?KL_CHARA[2]:KL_CHARA[1]);}px=nx;py=ny;}}}
+ if(d.t==='chara'){const ns=3+Math.floor(d.v*3),sd=Math.round(d.v*90);for(let k=0;k<ns;k++){const ox=(k-(ns-1)/2)*0.045*ppm,hk=s*(0.45+0.55*h2(k,sd)),lean=(h2(k,sd+7)-0.5)*0.25;let px=X+ox,py=Y;const nodes=Math.max(2,Math.round(hk/(0.055*ppm)));  // kranswier: struikje met kransen van gebogen takjes
+  for(let n=1;n<=nodes;n++){const t=n/nodes,nx=X+ox+(sw*t*t*0.05+lean*t*0.3)*ppm,ny=Y-hk*t;pxLine(px,py,nx,ny,w,KL_CHARA[0]);
+   if(ppm>30){const wl=Math.max(2,0.045*ppm*(1-t*0.55)),ww=Math.max(1,w>>1);for(const sg of [-1,1]){const mx=nx+sg*wl*0.6,my=ny-wl*0.15;pxLine(nx,ny,mx,my,ww,KL_CHARA[1]);pxLine(mx,my,nx+sg*wl,ny-wl*0.55,ww,n%2?KL_CHARA[2]:KL_CHARA[3]);}
+    if(ppm>60&&n%2===0){pxLine(nx,ny,nx+wl*0.2,ny-wl*0.7,ww,KL_CHARA[2]);}}
+   px=nx;py=ny;}fgx.fillStyle=KL_CHARA[3];fgx.fillRect(Math.round(px-w),Math.round(py-w),w*2,w*2);}}
  else if(d.t==='tuft'){const pal=KL_TUFT[d.v<0.4?0:d.v<0.7?1:2];
   for(let b=0;b<5;b++){const a=-Math.PI/2+(b-2)*0.32+sw*0.08,l=s*(0.6+0.4*h2(b,Math.round(d.v*70))),ex=X+Math.cos(a)*l,ey=Y+Math.sin(a)*l;pxLine(X,Y,ex,ey,w,pal[0]);
    for(let c=1;c<=2;c++){const t=0.35+c*0.25,bx=X+Math.cos(a)*l*t,by=Y+Math.sin(a)*l*t,a2=a+(c%2?0.6:-0.6);pxLine(bx,by,bx+Math.cos(a2)*l*0.35,by+Math.sin(a2)*l*0.35,Math.max(1,w>>1)||1,pal[1]);}
@@ -759,7 +774,7 @@ const RAMP_SCHORS=ramp(['#1a120a','#2e2014','#4a3420','#6e5034','#8a6844','#a888
  RAMP_NAT=ramp(['#10120c','#1e2016','#32301e','#4a4428','#62583a'],6),
  RAMP_HOUT=ramp(['#4a3420','#7a5a38','#a8865a','#c8a87a','#e0c89c'],6),
  RAMP_STEEL=ramp(['#3a2e3a','#54465a','#6a5a6a','#8a7a88'],4),
- KL_ALG=kleuren(['#2e4416','#3e5a1e','#4e6a24','#6a7a30']),KL_PLANT=kleuren(['#2e3a14','#466624','#4e7426','#5a7a2a','#62862e','#7a9a3a']),KL_CHARA=kleuren(['#3e6a30','#4a7a36','#5a8a40']),
+ KL_ALG=kleuren(['#2e4416','#3e5a1e','#4e6a24','#6a7a30']),KL_PLANT=kleuren(['#2e3a14','#466624','#4e7426','#5a7a2a','#62862e','#7a9a3a']),KL_CHARA=kleuren(['#2e5426','#4a7a36','#5e9240','#86b45a']),
  KL_TUFT=[kleuren(['#6a2420','#9a3a30','#c05a44']),kleuren(['#5a4a1e','#7a6a2a','#a08a3a']),kleuren(['#4a2440','#7a3a5a','#a05a7a'])],KL_BOOM=kleuren(['#2e4a24','#3e5e2c','#4a6a2a','#6a8a3a']),KL_STAM=kleuren(['#4a3420','#5a4026']),
  KL_EI=kleuren(['#a8a290','#e8e2d0','#fffaf0']),KL_HEUVEL=kleuren(['#7a6e50','#968a64']),
  RAMP_KROON=ramp(['#3e1626','#6a2a40','#9a4a62','#c86a7a','#e898a4'],6),
@@ -803,6 +818,7 @@ const RAMP_MOSSEL=ramp(['#0e0c0a','#26201a','#40362a','#5e5240','#80745c'],6),RA
  RAMP_GINKGO=ramp(['#4a3a10','#7a6a1c','#a8962c','#d0bc44','#ecd870'],6),RAMP_TAK=ramp(['#1e140c','#3a2818','#5a4228','#7a603e'],5),
  RAMP_KIEZEL=ramp(['#2e2c28','#504c44','#74705e','#9a947e','#bcb6a0'],6),RAMP_BRACH=ramp(['#2e2418','#5a4a30','#8a7650','#b8a476','#dcd0a2'],6),
  RAMP_KORAAL=ramp(['#3a2420','#6e463a','#a4705a','#d0a084','#f0d0b4'],6),RAMP_BOSITRA=ramp(['#5a5850','#8a867a','#b4b0a2','#d8d4c6'],5),
+RAMP_WORTEL=ramp(['#120c08','#24180e','#3a2816','#543c22','#6e5432'],6),
  RAMP_BOT=ramp(['#3a3024','#6a5a44','#9a8a6c','#c4b896','#e4dcc0'],6);
 const RAMP_KAM=ramp(['#3a1410','#7a3024','#b85840','#e08a6a','#f8bea0'],6),
  RAMP_BELEM=ramp(['#2a180a','#5a3416','#8e5a28','#c08a48','#e8c080'],6),
@@ -1722,7 +1738,7 @@ function drawBgCorals(){if(!LON)return;const ppm=W/viewW;if(!BGCOR){BGCOR=[[],[]
 function drawBgDecor(){if(!LON)return;drawBgCorals();if(!NEARIT){NEARIT=[];for(let u=118;u<270;){u+=0.9+h2(u*10|0,3)*2.6;NEARIT.push({u,t:h2(u*10|0,5)<0.6?'c':'s',h:0.5+h2(u*10|0,7)*1.1,v:h2(u*10|0,9)});}
   for(let u=24;u<150;){u+=3+h2(u*10|0,11)*5;NEARIT.push({u,t:h2(u*10|0,13)<0.55?'t':'l',h:1+h2(u*10|0,15)*1.2,v:h2(u*10|0,17)});}}  // estuarium: dode bomen en stammen
  const ppm=W/viewW,k=DL[2].k,pk=ppm*k;if(pk<6)return;const bedY=x=>H/2+(cBed[x]-camY)*ppm;
- for(const it of NEARIT){const M=dMask(it.u);if(M<0.5)continue;const X=Math.round(W/2+(it.u-camX)*pk);if(X<-20||X>W+20)continue;const xi=cl(X,0,W-1),by=LY[2][xi];if(by>=H||by<0)continue;
+ for(const it of NEARIT){const M=dMask(it.u);if(M<0.5)continue;if((it.t==='c'||it.t==='s')&&reefF(it.u)<0.45)continue;/* zeelelies en sponzen alleen in zout water */const X=Math.round(W/2+(it.u-camX)*pk);if(X<-20||X>W+20)continue;const xi=cl(X,0,W-1),by=LY[2][xi];if(by>=H||by<0)continue;
   const c0=bg32[Math.min(H-1,by+1)*W+xi],r=c0&255,g=(c0>>8)&255,b=(c0>>16)&255,lit=`rgb(${Math.min(255,r*1.22)|0},${Math.min(255,g*1.22)|0},${Math.min(255,b*1.18)|0})`,dk=`rgb(${r*0.9|0},${g*0.9|0},${b*0.9|0})`;
   const put=(x,y,col)=>{x=Math.round(x);y=Math.round(y);if(x<0||x>=W||y<0||y>=H||y>=bedY(x))return;ctx.fillStyle=col;ctx.fillRect(x,y,1,1);};
   if(it.t==='t'||it.t==='l'){const dk2=`rgb(${r*0.62|0},${g*0.6|0},${b*0.58|0})`,lt2=`rgb(${Math.min(255,r*0.95)|0},${Math.min(255,g*0.9)|0},${Math.min(255,b*0.82)|0})`,wd=Math.max(2,Math.round(0.28*pk));
