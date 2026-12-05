@@ -39,6 +39,7 @@ const PAL={
 /* Kleine kleuren per dier (oog, bek, lijnen), bij elkaar zodat zij- en vooraanzicht dezelfde kleuren gebruiken. alg = gedeeld. */
 /* Kleine dingen in de wereld (voer, eitjes, kwallen, kokerwormen): kleuren met een naam. */
 const KL_KUIT=kleuren(['#6a5420','#c8a850','#f4e4a8']);  // klompje viseitjes: rand, ei, glans
+const KL_OPP=palet({zee:'#cfeef0',est:'#b4bc94',nevel:'#d6ddcc',nevelNacht:'#7c8a8c'});  // onderkant wateroppervlak + nevel
 const KL_KLEIN=palet({plankton:'#e8eedc',plankton2:'#b8c4a8',garnaal:'#e8b0a0',garnaal2:'#ffd8c8',garnaalOog:'#202020',eitje:'#e8dcc0',eitje2:'#cfc2a0',kapsel:'#5a4024',kapsel2:'#2a1c10',kapselRib:'#b08a54',loerRand:'#4a4a2e',loerOog:'#c8b448',loerPupil:'#080806',heuvelOog:'#d0c088',egel:'#5a2a24',slangster:'#d8a070',slangster2:'#8a5a34',slangster3:'#b8844e',koker:'#a8a090',koker2:'#e4dece',kokerRand:'#2a2420',tentakel:'#ffe8d8',tentakel2:'#d8442e',tentakel3:'#f07a3a',kwalRand:'#e8f8fa',kwalKlier:'#c88aa8',kwalKlier2:'#a8708e',kwalGlans:'#f0fcff',garnaalLijf:'#f4dcd4',garnaalKop:'#e04838',garnaalGlans:'#ffffff',vlek:'#d8d0b8',vlek2:'#4e5a2e'});
 const DET={
  lepto:palet({lijn:'#1c3a44',lijn2:'#d8ecec',lijn3:'#1a2a30',iris:'#c8d4c8',pupil:'#060a0c',stip:'#0c1418'}),
@@ -1149,7 +1150,7 @@ function drawBG(){const ppm=W/viewW,vh=viewW*H/W,top=camY-vh/2,surfVis=top<0.6;
    cRip[x]=Math.sin(wx*14+Math.sin(wx*1.3)*2)*0.5+0.5;const j=(vn1(wx*0.3)-0.5)*14;
    const mw=MW(wx);cM1[x]=mw[0];cM2[x]=mw[1];cM3[x]=mw[2];if(mw[2]>m3x)m3x=mw[2];cEst[x]=Math.round(estF(wx)*4);anyEst|=cEst[x];}
   for(let x=0;x<W;x++){const sl=((cBed[Math.min(W-1,x+1)]-cBed[Math.max(0,x-1)])*ppm/2)||0;cLit[x]=cl((sl*0.3+0.78)/Math.sqrt(1+sl*sl)/0.84,0,1);cStr[x]=0.12*vn1(cWx[x]*0.7);}
-  const lyMin=depthCols(ppm,top);const lineW=(1.5+2*WX.v)/ppm,lipPx=cl(0.05*ppm,2,6),stoneR=0.018;
+  const lyMin=depthCols(ppm,top);const SB=cl(0.18*ppm,4,13),oZ=hx3(KL_OPP.zee),oE=hx3(KL_OPP.est),oL=0.1+0.9*LIGHT;const lineW=(1.5+2*WX.v)/ppm,lipPx=cl(0.05*ppm,2,6),stoneR=0.018;
   for(let y=0;y<H;y++){const d=top+y/ppm,o=y*W;let row,sky;
    const k=cl(-d/(viewW*0.3),0,1),skc=skyCol(k);sky=P32(skc[0],skc[1],skc[2]);
    {const dd=Math.max(0,d),c=waterCol(dd),dm=Math.exp(-dd/12),LF=0.15+0.85*LIGHT;for(let q=0;q<5;q++){const f=q/4*0.8;rowK[q]=P32((c[0]+(96*dm-c[0])*f)*LF,(c[1]+(100*dm-c[1])*f)*LF,(c[2]+(64*dm-c[2])*f)*LF);}row=rowK[0];}if(LON)depthRow(rowK[0]);
@@ -1157,7 +1158,7 @@ function drawBG(){const ppm=W/viewW,vh=viewW*H/W,top=camY-vh/2,surfVis=top<0.6;
    const a=att(d),py=Math.floor(d*ppm);
    for(let x=0;x<W;x++){const i=o+x,s=cSurf[x],b=cBed[x];
     if(d<s){if(d>=b){const gr=h2(Math.floor(cWx[x]*ppm),py);bg32[i]=d<b+0.06?P32(70+gr*30,104+gr*30,40):P32(86+gr*18,70+gr*14,48+gr*10);continue;}bg32[i]=d>s-lineW?0xFFF5F0DC:0;continue;}
-    if(d<b){const m3=cM3[x];if(m3>0.3&&b-d<4){const f=m3*(1-(b-d)/4)*0.6,c0=rowK[cEst[x]];bg32[i]=P32((c0&255)*(1-f)+6*f,((c0>>8)&255)*(1-f)+12*f,((c0>>16)&255)*(1-f)+8*f);}else bg32[i]=LON?depthPix(x,y,rowK[cEst[x]]):rowK[cEst[x]];continue;}
+    if(d<b){const m3=cM3[x];if(m3>0.3&&b-d<4){const f=m3*(1-(b-d)/4)*0.6,c0=rowK[cEst[x]];bg32[i]=P32((c0&255)*(1-f)+6*f,((c0>>8)&255)*(1-f)+12*f,((c0>>16)&255)*(1-f)+8*f);}else bg32[i]=LON?depthPix(x,y,rowK[cEst[x]]):rowK[cEst[x]];if(surfVis){const ds=(d-s)*ppm;if(ds<SB)underSurf(i,x,y,ds,SB,cWx[x],cEst[x]/4,oZ,oE,oL);}continue;}
     const wx=cWx[x],dep=d-b,gr=h2(Math.floor(wx*ppm),py),q=vn2(wx*0.45,d*0.45)*0.8+gr*0.2;let m=0;if(q<cM1[x])m=1;if(q<cM2[x])m=2;if(q<cM3[x])m=3;let r,g,bl;
     if(m===0){r=104;g=92;bl=68;if(gr>0.93){r-=24;g-=22;bl-=18;}}
     else if(m===1&&vn2(wx*0.7,d*0.9)>0.5+(1-reefF(wx))*0.4){const v=vn2(wx*3,d*3);r=92+v*40;g=90+v*34;bl=84+v*26;}
@@ -1276,7 +1277,7 @@ function drawChoose(){ctx.fillStyle='#020a12b0';ctx.fillRect(0,0,W,H);txt('kies 
   const ex=[];if(S.sense&&S.sense!=='adem')ex.push(SENSE[S.sense]);if(S.bury)ex.push('ingraven');if(S.air)ex.push('adem halen');ex.forEach(t=>{txt(t,x+w/2,yy,t==='adem halen'?'#8ad8ff':'#ffe58a',2,'center');yy+=16;});
   if(ABIL[sp])txt('speciaal: '+ABIL[sp].name+(ABIL2[sp]?' + '+ABIL2[sp].name:''),x+w/2,y+h-26,'#e8a0ff',1,'center');txt(S.air?'levendbarend':'legt eitjes',x+w/2,y+h-14,'#7aa2b4',1,'center');});
  txt(isTouch?'tik op een groep of soort - tik nog eens om te starten':'pijltjes: kiezen   spatie: start   b: boekje',W/2,H-14,'#6f93a3',1,'center');}
-function render(){paintSky();drawBG();drawBgDecor();drawCaustics();drawEnts();drawShrimps();drawFg();drawFx();drawAbilityFx();drawSnow();drawRain();drawMurk();drawDark();drawGlow();drawLightning();drawLateral();  // pixelkit:ui
+function render(){paintSky();drawBG();drawMist();drawBgDecor();drawCaustics();drawEnts();drawShrimps();drawFg();drawFx();drawAbilityFx();drawSnow();drawRain();drawMurk();drawDark();drawGlow();drawLightning();drawLateral();  // pixelkit:ui
  if(state==='title'){panel([['jura','#ffe58a',5],['proef - werkversie','#9fc4d4'],[''],['kies een soort en overleef de voedselketen','#e8f4f8'],[isTouch?'links slepen: zwemmen   rechts tikken: hap':'pijltjes: zwemmen  spatie: hap  x: speciaal  e: leggen','#cfe4ec'],['eet, word groot, krijg jongen','#cfe4ec'],[isTouch?'':'p: pauze  esc: andere soort  m: geluid  f: volscherm','#6f93a3'],[''],[isTouch?'tik om verder te gaan':'spatie = verder','#ffe58a']],70);return;}
  if(state==='choose'){drawChoose();if(bookOn)drawBook();if(cardOn)drawCard(cardOn);return;}
  drawHUD();drawWorldHUD();
@@ -1431,7 +1432,26 @@ var CARN={hybodus:1,acrodus:1,protospinax:1,squal:1,croc:1,temno:1,plesio:1,pach
 var WDECO={urchin:1,ophi:1,serp:1,cave:1,seep:1,oyster:1};
 function worldReset(){JELLY=[];CARC=null;carcT=50+Math.random()*30;BUBS=[];GLOW=[];DINO=null;}
 function curAt(x,y){let v=0;for(const c of CUR){const fx=Math.min(ss(c.x0,c.x0+15,x),ss(c.x1,c.x1-15,x));if(fx<=0)continue;const fy=Math.min(ss(c.y0-2,c.y0+1,y),ss(c.y1+2,c.y1-1,y));v+=c.v*fx*fy;}return v;}
-function waveAt(wx){const ppm=W/viewW,A=(0.03+1.8/ppm)*(1+2.2*WX.v);let s=A*(0.6*Math.sin(wx*2.1+T*1.6)+0.3*Math.sin(wx*5.3-T*2.3)+0.1*Math.sin(wx*11-T*3.1));const q=(wx-SWELL.x)/2.4;if(Math.abs(q)<3)s-=0.2*(1+1.6*WX.v)*Math.exp(-q*q);return s;}
+/* nevel boven het estuarium: 's ochtends en bij weinig wind, overdag trekt hij weg */
+var MISTC=null,MISTI=null;
+function mistAmt(){const p=(dayT%360)/360;const t=p>0.6?(p<0.88?0.35:0.35+0.65*ss(0.88,0.95,p)):ss(0.22,0.06,p);return t*(1-WX.v);}
+function drawMist(){const ppm=W/viewW,yH=Math.round(H/2+(0-camY)*ppm);if(yH<0||yH>H+10)return;const amt=mistAmt();if(amt<0.03)return;
+ const x0=camX-viewW/2,x1=camX+viewW/2;if(estF(x0)<0.02&&estF(x1)<0.02)return;
+ const MH=Math.round(cl(2.2*ppm,24,100)),y0=Math.max(0,yH-MH);const hh=Math.min(H,yH+2)-y0;if(hh<=0)return;
+ if(!MISTC){MISTC=document.createElement('canvas');MISTC.width=W;MISTC.height=110;MISTI=MISTC.getContext('2d').createImageData(W,110);}
+ const D=MISTI.data;D.fill(0);const cD=hx3(KL_OPP.nevel),cN=hx3(KL_OPP.nevelNacht),n=1-LIGHT*0.0,lt=cl((LIGHT-0.15)/0.85,0,1),col=[cN[0]+(cD[0]-cN[0])*lt,cN[1]+(cD[1]-cN[1])*lt,cN[2]+(cD[2]-cN[2])*lt];
+ for(let x=0;x<W;x++){const wx=camX+(x-W/2)/ppm,fE=estF(wx)*amt;if(fE<0.02)continue;
+  for(let yy=0;yy<hh;yy++){const y=y0+yy,h=(yH-y)/MH;if(h<-0.05)continue;  // dikst vlak boven het water
+   const dn=fE*(1-Math.max(0,h))*(0.55+0.45*vn2(wx*0.35-T*0.06,y/ppm*1.4+T*0.02))*(h<0.08?0.9:1);
+   const q=Math.floor((dn*0.75)*4+(BAYW[(y&3)*4+(x&3)]+0.5)/16)/4;if(q<=0)continue;const o=(yy*W+x)*4;D[o]=col[0];D[o+1]=col[1];D[o+2]=col[2];D[o+3]=Math.min(200,q*230);}}
+ MISTC.getContext('2d').putImageData(MISTI,0,0,0,0,W,hh);ctx.drawImage(MISTC,0,0,W,hh,0,y0,W,hh);}
+/* onderkant van het wateroppervlak: lichte glinsterende band met lichtstreepjes die met de golven meelopen */
+function underSurf(i,x,y,ds,SB,wx,fE,oZ,oE,oL){const c0=bg32[i],th=(BAYW[(y&3)*4+(x&3)]+0.5)/16;
+ const st=Math.sin(wx*(7-3*fE)-T*(2.5-1.5*fE)+Math.sin(wx*1.7+T*0.8)*2),streak=st>0.55-0.25*fE?1:0;
+ let k;if(ds<1.5)k=0.55+0.3*streak;else{const f=1-(ds-1.5)/(SB-1.5);k=(f*0.3+streak*0.55*f)>th*0.6?0.2+0.25*streak:0;}
+ k*=oL*(1-0.55*fE);if(k<=0)return;const r=oZ[0]+(oE[0]-oZ[0])*fE,g=oZ[1]+(oE[1]-oZ[1])*fE,b=oZ[2]+(oE[2]-oZ[2])*fE;
+ bg32[i]=P32((c0&255)+(r-(c0&255))*k,((c0>>8)&255)+(g-((c0>>8)&255))*k,((c0>>16)&255)+(b-((c0>>16)&255))*k);}
+function waveAt(wx){const ppm=W/viewW,fE=estF(wx),A=(0.03+1.8/ppm)*(1+2.2*WX.v)*(1-fE*(0.75-0.3*WX.v));/* estuarium: veel rustiger, bij storm iets minder */let s=A*(0.6*Math.sin(wx*2.1+T*1.6)+0.3*Math.sin(wx*5.3-T*2.3)+0.1*Math.sin(wx*11-T*3.1));const q=(wx-SWELL.x)/2.4;if(Math.abs(q)<3)s-=0.2*(1+1.6*WX.v)*Math.exp(-q*q)*(1-0.9*fE);return s;}
 
 /* ---------- weer ---------- */
 function wxTick(dt){WX.t-=dt;if(WX.t<=0){const r=Math.random();
