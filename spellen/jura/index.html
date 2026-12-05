@@ -796,7 +796,8 @@ function crownSprite(px,f){const W=Math.ceil(px*1.5)+4,H=Math.ceil(px*1.15)+4,cx
 // koraal: kleurreeksen (donker -> licht)
 const KOR=[ramp(['#3a0a24','#7a1a4a','#b83470','#e8609a','#ffa4c8'],6),ramp(['#3a1404','#7a3008','#c0581a','#ec8a34','#ffc070'],6),ramp(['#1e0e3a','#3e1e6e','#6a38a4','#9a64d0','#cca4f4'],6),
  ramp(['#3a2a04','#74580c','#b08e1c','#dcc040','#f8e88a'],6),ramp(['#0a2a14','#16502a','#2e8040','#5cb050','#a4e07a'],6),ramp(['#3a0808','#781414','#b42a22','#e05a3a','#ff9a74'],6),
- ramp(['#042a30','#0a5058','#14808a','#3cb4b0','#90e4d8'],6),ramp(['#2a1a2a','#56385a','#8a6290','#b896c0','#e4cce8'],6)];
+ ramp(['#042a30','#0a5058','#14808a','#3cb4b0','#90e4d8'],6),ramp(['#2a1a2a','#56385a','#8a6290','#b896c0','#e4cce8'],6),
+ ramp(['#03080a','#0a161a','#14262a','#20383a','#30504c'],6),ramp(['#07060c','#141220','#221e32','#322c46','#46405c'],6)];  // 8, 9: donkere voorgrond
 // kleine dingen op de bodem, per gebied
 const RAMP_MOSSEL=ramp(['#0e0c0a','#26201a','#40362a','#5e5240','#80745c'],6),RAMP_KEGEL=ramp(['#2a1a0c','#4e3218','#7a5228','#a47a40','#c8a060'],6),
  RAMP_GINKGO=ramp(['#4a3a10','#7a6a1c','#a8962c','#d0bc44','#ecd870'],6),RAMP_TAK=ramp(['#1e140c','#3a2818','#5a4228','#7a603e'],5),
@@ -1212,7 +1213,7 @@ const dc=document.createElement('canvas');dc.width=W;dc.height=H;const dcx=dc.ge
 const mk2=document.createElement('canvas');mk2.width=W;mk2.height=H;const mkx=mk2.getContext('2d');
 const P32=(r,g,b)=>(255<<24)|(cl(b|0,0,255)<<16)|(cl(g|0,0,255)<<8)|cl(r|0,0,255);
 const bgCv=document.createElement('canvas');bgCv.width=W;bgCv.height=H;const bgx=bgCv.getContext('2d');let bgKey='';
-const cSurf=new Float32Array(W),cLit=new Float32Array(W),cStr=new Float32Array(W),cBed=new Float32Array(W),cWx=new Float32Array(W),cRip=new Float32Array(W),cMat=new Uint8Array(W),cM1=new Float32Array(W),cM2=new Float32Array(W),cM3=new Float32Array(W),cEst=new Uint8Array(W),rowK=new Uint32Array(5);
+const cRf=new Float32Array(W),cSurf=new Float32Array(W),cLit=new Float32Array(W),cStr=new Float32Array(W),cBed=new Float32Array(W),cWx=new Float32Array(W),cRip=new Float32Array(W),cMat=new Uint8Array(W),cM1=new Float32Array(W),cM2=new Float32Array(W),cM3=new Float32Array(W),cEst=new Uint8Array(W),rowK=new Uint32Array(5);
 function drawBG(){const ppm=W/viewW,vh=viewW*H/W,top=camY-vh/2,surfVis=top<0.6;
  const key=Math.round(camX*ppm)+','+Math.round(camY*ppm)+','+viewW.toFixed(4)+','+Math.round(LIGHT*60)+','+Math.round(DUSK*30);
  if(key!==bgKey||surfVis){bgKey=key;
@@ -1220,7 +1221,7 @@ function drawBG(){const ppm=W/viewW,vh=viewW*H/W,top=camY-vh/2,surfVis=top<0.6;
   for(let x=0;x<W;x++){const wx=camX+(x-W/2)/ppm;cWx[x]=wx;cBed[x]=bed(wx);if(cBed[x]<minB)minB=cBed[x];
    cSurf[x]=surfVis?waveAt(wx):-1;if(cSurf[x]>maxS)maxS=cSurf[x];
    cRip[x]=Math.sin(wx*14+Math.sin(wx*1.3)*2)*0.5+0.5;const j=(vn1(wx*0.3)-0.5)*14;
-   const mw=MW(wx);cM1[x]=mw[0];cM2[x]=mw[1];cM3[x]=mw[2];if(mw[2]>m3x)m3x=mw[2];cEst[x]=Math.round(estF(wx)*4);anyEst|=cEst[x];}
+   const mw=MW(wx);cM1[x]=mw[0];cM2[x]=mw[1];cM3[x]=mw[2];if(mw[2]>m3x)m3x=mw[2];cEst[x]=Math.round(estF(wx)*4);cRf[x]=reefF(wx);anyEst|=cEst[x];}
   for(let x=0;x<W;x++){const sl=((cBed[Math.min(W-1,x+1)]-cBed[Math.max(0,x-1)])*ppm/2)||0;cLit[x]=cl((sl*0.3+0.78)/Math.sqrt(1+sl*sl)/0.84,0,1);cStr[x]=0.12*vn1(cWx[x]*0.7);}
   const lyMin=depthCols(ppm,top);const SB=cl(0.18*ppm,4,13),oZ=hx3(KL_OPP.zee),oE=hx3(KL_OPP.est),oL=0.1+0.9*LIGHT;const lineW=(1.5+2*WX.v)/ppm,lipPx=cl(0.05*ppm,2,6),stoneR=0.018;
   for(let y=0;y<H;y++){const d=top+y/ppm,o=y*W;let row,sky;
@@ -1236,6 +1237,8 @@ function drawBG(){const ppm=W/viewW,vh=viewW*H/W,top=camY-vh/2,surfVis=top<0.6;
     else if(m===1&&vn2(wx*0.7,d*0.9)>0.5+(1-reefF(wx))*0.4){const v=vn2(wx*3,d*3);r=92+v*40;g=90+v*34;bl=84+v*26;}
     else if(m===3){const lam=Math.sin(d*28+vn1(wx*0.5)*3)>0.55?10:0;r=30+lam;g=29+lam;bl=28+lam;if(dep*ppm<2.5&&gr>0.9){r=150;g=144;bl=126;}}
     else{const rp=cRip[x];r=150+rp*12;g=134+rp*10;bl=98+rp*6;}
+    {const rf=cRf[x];if(rf>0.3&&m<3){const hh=h2(Math.floor(wx*ppm*0.5),py>>1);const rk=vn2(wx*3.2,d*3.2)>0.8;  // rif: licht zand met koraalgruis, kleine rotsjes
+     if(rk){const v=vn2(wx*4,d*4);r=96+v*30;g=92+v*26;bl=86+v*22;}else{const rp=cRip[x];r=172+rp*12;g=158+rp*10;bl=122+rp*8;if(hh>0.93){r=214;g=170;bl=164;}else if(hh>0.88){r=222;g=216;bl=196;}else if(hh>0.85){r=196;g=164;bl=110;}}}}
     let sh=1-Math.min(0.45,dep*0.15);const dp=dep*ppm,th=(BAYW[(y&3)*4+(x&3)]+0.5)/16,lit=cLit[x];
     // bovenrand: lichte rand die het licht van rechtsboven vangt, met een donker naadje eronder
     if(dp<lipPx){sh=(dp<1.2?1.16:1.04)+0.22*lit;if(dp>lipPx-1.5&&th>0.5)sh=1;}
@@ -1249,8 +1252,8 @@ function drawBG(){const ppm=W/viewW,vh=viewW*H/W,top=camY-vh/2,surfVis=top<0.6;
     const lf=0.15+0.85*LIGHT;bg32[i]=P32(r*a[0]*n*lf,g*a[1]*n*lf,bl*a[2]*n*lf);}}
   bgx.putImageData(bgImg,0,0);}
  ctx.drawImage(bgCv,0,0);
- const inten=Math.exp(-Math.max(0,camY)/14)*LIGHT;if(inten>0.03){ctx.save();ctx.globalCompositeOperation='lighter';
-  for(let k=0;k<7;k++){const base=((k*137-camX*ppm*0.25)%(W+300)+W+300)%(W+300)-150,w=30+k%3*25,sw=Math.sin(T*0.4+k)*20;ctx.fillStyle=`rgba(120,190,200,${0.045*inten*(1-0.7*estF(camX))})`;
+ const rfC=reefF(camX),inten=Math.exp(-Math.max(0,camY)/(14+8*rfC))*LIGHT*(1+0.8*rfC);if(inten>0.03){ctx.save();ctx.globalCompositeOperation='lighter';
+  for(let k=0;k<7+Math.round(4*rfC);k++){const base=((k*137-camX*ppm*0.25)%(W+300)+W+300)%(W+300)-150,w=30+k%3*25,sw=Math.sin(T*0.4+k)*20;ctx.fillStyle=`rgba(120,190,200,${0.045*inten*(1-0.7*estF(camX))})`;
    ctx.beginPath();ctx.moveTo(base+sw,0);ctx.lineTo(base+w+sw,0);ctx.lineTo(base+w+160,H);ctx.lineTo(base+100,H);ctx.fill();}ctx.restore();}}
 function drawEnts(){const ppm=W/viewW,ppmT=W/VIEWS[zoomLv],scl=ppm/ppmT;fgx.clearRect(0,0,W,H);
  const sx=x=>W/2+(x-camX)*ppm,sy=y=>H/2+(y-camY)*ppm,elek=player&&state==='play'&&SPEC[player.sp].sense==='elek';
@@ -1707,7 +1710,16 @@ function depthPix(x,y,c0){for(let i=2;i>=0;i--){const ly=LY[i][x];if(y<ly)contin
   return P32(r0*tr*f,(g0*m+3*(1-m))*f,b0*tb*f);}return c0;}
 /* kleine zeelelies en sponzen op de dichtstbijzijnde achterlaag */
 var NEARIT=null;
-function drawBgDecor(){if(!LON)return;if(!NEARIT){NEARIT=[];for(let u=118;u<270;){u+=0.9+h2(u*10|0,3)*2.6;NEARIT.push({u,t:h2(u*10|0,5)<0.6?'c':'s',h:0.5+h2(u*10|0,7)*1.1,v:h2(u*10|0,9)});}
+var BGCOR=null,BGCT=null,BGCC=new Map();
+function drawBgCorals(){if(!LON)return;const ppm=W/viewW;if(!BGCOR){BGCOR=[[],[],[]];for(let i=1;i<3;i++)for(let u=120;u<268;){u+=(i===2?0.7:1.1)+h2(u*13|0,i)*(i===2?1.6:2.4);BGCOR[i].push({u,k:Math.floor(h2(u*13|0,i+5)*6),s:(i===2?0.5:0.8)+h2(u*13|0,i+9)*(i===2?0.9:1.4),vq:Math.floor(h2(u*13|0,i+11)*4)});}BGCT=document.createElement('canvas');}
+ const bedY=x=>H/2+(cBed[cl(x|0,0,W-1)]-camY)*ppm;
+ for(let i=1;i<3;i++){const pk=LPK[i],hz=i===2?0.58:0.8;if(pk<5)continue;for(const it of BGCOR[i]){if(reefF(it.u)<0.4)continue;const X=Math.round(W/2+(it.u-camX)*pk);if(X<-60||X>W+60)continue;const xi=cl(X,0,W-1),by=LY[i][xi];if(by>=H||by<-10||LM[i][xi]<0.6)continue;
+  const px=Math.round(it.s*pk);if(px<4)continue;const b=Math.min(160,Math.max(6,Math.round(px/6)*6)),cv=bakeX('K',it.k+'_'+CKOL[it.k]+'_'+it.vq,0,b,()=>coralSprite(b,CKIND[it.k],CKOL[it.k],it.vq/4+0.1));if(!cv)continue;const k=px/b,w=Math.round(cv.width*k),h=Math.round(cv.height*k),x0=Math.round(X-w/2),y0=Math.round(by-h+2*k);
+  if(bedY(x0)<by+1||bedY(x0+w)<by+1||bedY(X)<by+1)continue;  // niet over de bodem vooraan heen
+  const c0=bg32[Math.min(H-1,by+3)*W+xi],cq=((c0&255)>>3)+','+(((c0>>8)&255)>>3)+','+(((c0>>16)&255)>>3),ck=it.k+'_'+it.vq+'_'+w+'_'+h+'_'+i+'_'+cq;let t=BGCC.get(ck);  // ingekleurd silhouet bewaren
+  if(!t){t=document.createElement('canvas');t.width=w;t.height=h;const g=t.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(cv,0,0,w,h);g.globalCompositeOperation='source-atop';g.globalAlpha=hz;g.fillStyle=`rgb(${c0&255},${(c0>>8)&255},${(c0>>16)&255})`;g.fillRect(0,0,w,h);BGCC.set(ck,t);if(BGCC.size>300)BGCC.delete(BGCC.keys().next().value);}
+  ctx.drawImage(t,x0,y0);}}}
+function drawBgDecor(){if(!LON)return;drawBgCorals();if(!NEARIT){NEARIT=[];for(let u=118;u<270;){u+=0.9+h2(u*10|0,3)*2.6;NEARIT.push({u,t:h2(u*10|0,5)<0.6?'c':'s',h:0.5+h2(u*10|0,7)*1.1,v:h2(u*10|0,9)});}
   for(let u=24;u<150;){u+=3+h2(u*10|0,11)*5;NEARIT.push({u,t:h2(u*10|0,13)<0.55?'t':'l',h:1+h2(u*10|0,15)*1.2,v:h2(u*10|0,17)});}}  // estuarium: dode bomen en stammen
  const ppm=W/viewW,k=DL[2].k,pk=ppm*k;if(pk<6)return;const bedY=x=>H/2+(cBed[x]-camY)*ppm;
  for(const it of NEARIT){const M=dMask(it.u);if(M<0.5)continue;const X=Math.round(W/2+(it.u-camX)*pk);if(X<-20||X>W+20)continue;const xi=cl(X,0,W-1),by=LY[2][xi];if(by>=H||by<0)continue;
@@ -1730,6 +1742,11 @@ function drawBgDecor(){if(!LON)return;if(!NEARIT){NEARIT=[];for(let u=118;u<270;
 var FGI=null,FGC=new Map();
 /* voorgrond: donker (dichter bij de kijker, in de schaduw) maar met vorm, laagjes en licht van rechtsboven */
 const RAMP_FGR=ramp(['#04080b','#0b161b','#152429','#22363a','#34504f','#4c6a62'],7),RAMP_FGA=ramp(['#040a06','#0a1a0e','#132c18','#1e4224','#2e5c32','#44783e'],7),RAMP_FGS=ramp(['#0a0706','#17100c','#271c14','#3a2c1e','#52402a','#6c5838'],7),RAMP_FGM=ramp(['#0c1a0e','#1c3a1c','#2e5a28','#4a7a36'],4);
+/* voorgrond-koraal: een donker koraal op een donkere rots, zoals de zwarte rand vooraan in een rifplaatje */
+function fgCoral(px,v){const rk=fgSprite('r',Math.round(px*0.8),v),cv=coralSprite(px,CKIND[Math.floor(v*6)%6],v<0.5?8:9,v),ch=Math.round(cv.height*0.85),W2=Math.max(rk.w,cv.width),H2=ch+Math.round(rk.h*0.6);
+ const c=document.createElement('canvas');c.width=W2;c.height=H2;const g=c.getContext('2d');g.drawImage(rk.c,Math.round((W2-rk.w)/2),H2-rk.h);g.drawImage(cv,Math.round((W2-cv.width)/2),0);
+ const D=g.getImageData(0,0,W2,H2).data,a=new Uint8Array(W2*H2);for(let i=0;i<W2*H2;i++)a[i]=D[i*4+3];const P2=PX(W2,H2);for(let y=0;y<H2;y++)for(let x=0;x<W2;x++){const i=(y*W2+x)*4;if(!D[i+3]||((x+y)&1)===0)continue;P2.put(x,y,[D[i],D[i+1],D[i+2]]);}
+ return {c,cd:P2.done(),a,w:W2,h:H2};}
 function fgSprite(t,px,v){const P=PX(Math.max(6,Math.round(px*(t==='a'?0.7:t==='s'?0.8:0.6))),px),W2=P.W,H2=P.H,sd=v*999|0,D=P.D;
  const pal=t==='a'?RAMP_FGA:t==='s'?RAMP_FGS:RAMP_FGR,N=pal.length-1,op=(x,y)=>x>=0&&y>=0&&x<W2&&y<H2&&D[(y*W2+x)*4+3]>0;
  if(t==='r'){const n=14,L=[],R=[];for(let i=0;i<=n;i++){const t2=i/n,w=W2*0.5*(1-t2*0.82)*(0.85+0.3*h2(i,sd)),cx=W2/2+Math.sin(t2*2.4+sd)*W2*0.12;L.push([cx-w,H2-t2*H2*0.98]);R.push([cx+w*(0.8+0.3*h2(i,sd+1)),H2-t2*H2*0.98]);}
@@ -1755,9 +1772,9 @@ function fgSprite(t,px,v){const P=PX(Math.max(6,Math.round(px*(t==='a'?0.7:t==='
  const c=P.done(),a=new Uint8Array(W2*H2);for(let i=0;i<W2*H2;i++)a[i]=D[i*4+3];
  const P2=PX(W2,H2);for(let y=0;y<H2;y++)for(let x=0;x<W2;x++){const i=(y*W2+x)*4;if(!D[i+3])continue;if(((x+y)&1)===0)continue;P2.put(x,y,[D[i],D[i+1],D[i+2]]);}
  return {c,cd:P2.done(),a,w:W2,h:H2};}
-function drawFg(){const p=player;if(p)p.fgHide=null;if(viewW<5)return;if(!FGI){FGI=[];for(let u=150;u<240;){u+=6+h2(u*7|0,1)*8;const r=h2(u*7|0,2);FGI.push({u,t:r<0.45?'r':r<0.75?'a':'s',s:0.9+h2(u*7|0,3)*1.4,v:h2(u*7|0,4)});}}
+function drawFg(){const p=player;if(p)p.fgHide=null;if(viewW<5)return;if(!FGI){FGI=[];for(let u=150;u<240;){u+=4+h2(u*7|0,1)*6;const r=h2(u*7|0,2);FGI.push({u,t:r<0.3?'r':r<0.75?'k':r<0.9?'a':'s',s:0.9+h2(u*7|0,3)*1.4,v:h2(u*7|0,4)});}}
  const ppm=W/viewW,kf=1.55,px0=p&&state==='play'?W/2+(p.x-camX)*ppm:-999,py0=p?H/2+(p.y-camY)*ppm:-999,tc=skyTint(),lt=[tc[0]*0.6+60,tc[1]*0.6+60,tc[2]*0.6+60];
- for(const f of FGI){if(dMask(f.u)<0.5)continue;const X=W/2+(f.u-camX)*ppm*kf,Yb=H/2+(bed(f.u)+0.3-camY)*ppm*kf,px=Math.round(f.s*ppm*kf);if(px<12||X+px<0||X-px>W||Yb-px>H||Yb<0)continue;const b=Math.min(px,420),fk=f.t+f.v.toFixed(2)+'|'+b;let o=FGC.get(fk);if(!o){if(bakesThisFrame>3)continue;bakesThisFrame++;o=fgSprite(f.t,b,f.v);FGC.set(fk,o);if(FGC.size>40)FGC.delete(FGC.keys().next().value);}
+ for(const f of FGI){if(dMask(f.u)<0.5)continue;const X=W/2+(f.u-camX)*ppm*kf,Yb=H/2+(bed(f.u)+0.3-camY)*ppm*kf,px=Math.round(f.s*ppm*kf);if(px<12||X+px<0||X-px>W||Yb-px>H||Yb<0)continue;const b=Math.min(px,420),fk=f.t+f.v.toFixed(2)+'|'+b;let o=FGC.get(fk);if(!o){if(bakesThisFrame>3)continue;bakesThisFrame++;o=f.t==='k'?fgCoral(b,f.v):fgSprite(f.t,b,f.v);FGC.set(fk,o);if(FGC.size>40)FGC.delete(FGC.keys().next().value);}
   const k=px/b,w=o.w*k,h=o.h*k,x0=Math.round(X-w/2),y0=Math.round(Yb-h);if(x0>W||x0+w<0||y0>H||y0+h<0)continue;
   let hid=false;if(p&&px0>x0&&px0<x0+w){const L=len(p)*ppm*0.35;let n=0;for(const dx of [-L,0,L]){const sx=Math.floor((px0+dx*p.dir-x0)/k),sy=Math.floor((py0-y0)/k);if(sx>=0&&sy>=0&&sx<o.w&&sy<o.h&&o.a[sy*o.w+sx]>0)n++;}if(n>=2){hid=true;p.fgHide=f.t;}}
   const img=tinted(hid?o.cd:o.c,'fg'+f.t+f.v.toFixed(2)+b+(hid?'d':''),lt);ctx.drawImage(img,x0,y0,Math.round(w),Math.round(h));if(y0+h<H)ctx.drawImage(img,0,o.h-1,o.w,1,x0,Math.round(y0+h)-1,Math.round(w),H-Math.round(y0+h)+1);}}
