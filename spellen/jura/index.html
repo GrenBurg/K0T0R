@@ -1385,14 +1385,23 @@ function wStripFar(){const W=1600,H=46,P=PX(W,H);const col=[[106,132,144],[118,1
 var PMID=[[40,58,50],[56,78,62],[76,100,76],[100,124,90],[58,52,44]];
 function wAraucaria(P,x,base,h){const pal=PMID;pline(P,x,base,x,base-h,pal[4],h>34?2:1);const tiers=Math.round(h/5);for(let k=0;k<tiers;k++){const t=k/tiers,y=base-h*(0.45+0.55*t),w=Math.max(2,(1-t)*h*0.2+2);blob(P,x,y,w,1.6+0.6*(1-t),pal.slice(0,4),{lx:0.9,rough:0.3,seed:x});}blob(P,x,base-h,2,2.2,pal.slice(0,4),{});}
 function wBrachy(P,x,base,h){const pal=PMID;pline(P,x,base,x,base-h*0.4,pal[4],1);const n=5+Math.floor(h2(x,1)*4);for(let k=0;k<n;k++){const t=k/n;blob(P,x+(h2(x,k)-0.5)*h*0.25,base-h*(0.3+0.62*t),h*(0.16+0.1*(1-t))*(0.8+0.4*h2(k,x)),h*0.12,pal.slice(0,4),{rough:0.35,seed:x+k});}}
-function wTreeFern(P,x,base,h){const pal=PMID;pline(P,x,base,x,base-h,pal[4],1);for(let f=0;f<7;f++){const a=-Math.PI/2+(f-3)*0.45,l=h*0.42;let px=x,py=base-h;for(let s=1;s<=l;s++){const t=s/l,an=a+(f<3?-1:f>3?1:0)*t*1.1;const nx=px+Math.cos(an),ny=py+Math.sin(an)+t*0.5;P.put(nx,ny,pal[t<0.5?2:1]);if(s%2===0)P.put(nx,ny+1,pal[0]);px=nx;py=ny;}}blob(P,x,base-h,1.6,1.2,pal.slice(1,4),{});}
+/* boomvaren: slanke, licht gebogen stam met bladlittekens en een kroon van overhangende bladeren; licht van rechtsboven */
+function wTreeFern(P,x,base,h,c){c=c||{tD:PMID[0],tL:PMID[4],r:PMID[2],lD:PMID[0],lM:PMID[1],lL:PMID[3]};const big=h>32,lean=(h2(x,21)-0.5)*0.35*h;
+ let tx=x,ty=base-h;for(let y=0;y<=h;y++){const t=y/h,cx=Math.round(x+lean*t*t);P.put(cx,base-y,c.tD);if(big)P.put(cx+1,base-y,c.tL);if(y%3===0&&y>2)P.put(cx+(big?1:0),base-y,c.lD);tx=cx;}
+ const n=big?12:9,L=h*(big?0.5:0.46);
+ for(let f=0;f<n;f++){const side=f<n/2?-1:1,k=(f+0.5)/n,a=-Math.PI/2+(k-0.5)*2.9+(h2(x,f)-0.5)*0.2,l=L*(0.75+0.35*h2(f,x+3))*(Math.abs(k-0.5)<0.15?0.7:1);
+  let px=tx+0.5,py=ty;for(let s=1;s<=l;s++){const t=s/l,an=a+side*t*t*1.6,nx=px+Math.cos(an),ny=py+Math.sin(an);const lit=side>0||k>0.42;P.put(nx,ny,c.r);
+   if(s>1&&s%2===0){const pl=Math.max(1,Math.round((big?3.2:2.2)*Math.sin(Math.PI*Math.min(1,t*1.1))));for(let q=1;q<=pl;q++){P.put(nx-Math.sin(an)*q*0.6,ny+q,q===1&&lit?c.lL:c.lM);P.put(nx+Math.sin(an)*q*0.6,ny+q-1,q>1?c.lD:c.lM);}}
+   px=nx;py=ny;}}
+ blob(P,tx+0.5,ty,big?2:1.5,big?1.6:1.2,[c.lD,c.lM,c.lL],{});}
 function wStripMid(){const W=1600,H=64,P=PX(W,H),gb=H-5;
- for(let x=0;x<W;){const r=h2(x,3),h=r<0.4?30+h2(x,4)*26:r<0.75?18+h2(x,5)*16:14+h2(x,6)*10;if(r<0.4)wAraucaria(P,x,gb,Math.min(h,gb-3));else if(r<0.75)wBrachy(P,x,gb,h);else wTreeFern(P,x,gb,h);x+=6+Math.floor(h2(x,7)*22);}
+ for(let x=0;x<W;){const r=h2(x,3),h=r<0.36?30+h2(x,4)*26:r<0.62?18+h2(x,5)*16:20+h2(x,6)*16;if(r<0.36)wAraucaria(P,x,gb,Math.min(h,gb-3));else if(r<0.62)wBrachy(P,x,gb,h);else wTreeFern(P,x,gb,h);x+=6+Math.floor(h2(x,7)*22);}
  for(let x=0;x<W;x++){const g=3+Math.round(2*Math.sin(x*0.05)+h2(x,2));for(let y=gb-g;y<H;y++){if(P.has(x,y)&&y<gb-1)continue;const th=(BAYW[(y&3)*4+(x&3)]+0.5)/16;P.put(x,y,y<gb-g+1?PMID[2]:th>0.6?PMID[0]:PMID[1]);}}
  return P.done();}
 var PNEAR=[[22,34,18],[38,58,28],[60,88,40],[92,120,56],[128,150,74],[66,50,32],[96,82,58],[126,110,80]];
-function wStripNear(){const W=1600,H=46,P=PX(W,H),gb=H-6,pal=PNEAR;
+function wStripNear(){const W=1600,H=72,P=PX(W,H),gb=H-6,pal=PNEAR;
  for(let x=0;x<W;){const r=h2(x,11);
+  if(r>0.9){wTreeFern(P,x,gb-2,38+Math.floor(h2(x,12)*22),{tD:pal[5],tL:pal[7],r:pal[1],lD:pal[0],lM:pal[2],lL:pal[4]});x+=14+Math.floor(h2(x,9)*12);continue;}  // grote boomvaren vooraan
   if(r<0.35){const n=2+Math.floor(h2(x,1)*4);for(let k=0;k<n;k++){const sx=x+k*2+Math.floor(h2(k,x)*2),hh=12+Math.floor(h2(x,k+2)*22);for(let y=0;y<hh;y++){const yy=gb-y;P.put(sx,yy,y%5===0?pal[0]:pal[2]);if(y%5===0&&y>3&&y<hh-4){P.put(sx-1,yy+1,pal[1]);P.put(sx+1,yy+1,pal[1]);if(hh>20){P.put(sx-2,yy+2,pal[1]);P.put(sx+2,yy+2,pal[1]);}}}P.put(sx,gb-hh,pal[5]);P.put(sx,gb-hh-1,pal[6]);P.put(sx,gb-hh+1,pal[5]);}}
   else if(r<0.65){const th=4+Math.floor(h2(x,2)*5);blob(P,x,gb-th/2,2.2,th/2,[pal[5],pal[6],pal[7]],{rough:0.4,seed:x});for(let f=0;f<9;f++){const a=-Math.PI/2+(f-4)*0.34,l=10+h2(f,x)*6;let px=x,py=gb-th;for(let s=1;s<=l;s++){const t=s/l,nx=px+Math.cos(a),ny=py+Math.sin(a)+t*t*0.6;P.put(nx,ny,pal[t>0.8?3:2]);if(s%2===1&&s>2){P.put(nx-Math.sin(a),ny+Math.cos(a)*0.5+1,pal[1]);P.put(nx+Math.sin(a),ny-Math.cos(a)*0.5+1,pal[3]);}px=nx;py=ny;}}}
   else{for(let f=0;f<6;f++){const a=-Math.PI/2+(f-2.5)*0.5,l=8+h2(f,x+1)*8;let px=x,py=gb;for(let s=1;s<=l;s++){const t=s/l,an=a+(f<3?-1:1)*t*0.9,nx=px+Math.cos(an),ny=py+Math.sin(an);P.put(nx,ny,pal[2]);if(s%2===0){P.put(nx,ny-1,pal[3]);P.put(nx+(f<3?-1:1),ny,pal[1]);}px=nx;py=ny;}}}
