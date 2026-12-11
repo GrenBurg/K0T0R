@@ -31,7 +31,7 @@ const pick=a=>a[(Math.random()*a.length)|0];
 /* ---------- 3x5 pixel font ---------- */
 const FONT={A:'010101111101101',B:'110101110101110',C:'011100100100011',D:'110101101101110',E:'111100110100111',F:'111100110100100',G:'011100101101011',H:'101101111101101',I:'111010010010111',J:'001001001101010',K:'101101110101101',L:'100100100100111',M:'101111111101101',N:'110101101101101',O:'010101101101010',P:'110101110100100',Q:'010101101110011',R:'110101110101101',S:'011100010001110',T:'111010010010010',U:'101101101101111',V:'101101101101010',W:'101101111111101',X:'101101010101101',Y:'101101010010010',Z:'111001010100111',
 '0':'111101101101111','1':'010110010010111','2':'110001010100111','3':'110001010001110','4':'101101111001001','5':'111100110001110','6':'011100111101111','7':'111001010010010','8':'111101111101111','9':'111101111001110',
-'.':'000000000000010',':':'000010000010000','!':'010010010000010','-':'000000111000000','/':'001001010100100','?':'110001010000010',',':'000000000010100',"'":'010010000000000','+':'000010111010000','(':'010100100100010',')':'010001001001010','<':'001010100010001','>':'100010001010100',' ':'000000000000000'};
+'.':'000000000000010',':':'000010000010000','!':'010010010000010','-':'000000111000000','/':'001001010100100','?':'110001010000010',',':'000000000010100',"'":'010010000000000','+':'000010111010000','=':'000111000111000','(':'010100100100010',')':'010001001001010','<':'001010100010001','>':'100010001010100',' ':'000000000000000'};
 function txt(s,x,y,col,sc,al){sc=sc||1;s=String(s).toUpperCase();const w=s.length*4*sc-sc;if(al==='c')x=Math.round(x-w/2);else if(al==='r')x=x-w;ctx.fillStyle=col;
  for(let i=0;i<s.length;i++){const g=FONT[s[i]];if(!g)continue;for(let p=0;p<15;p++)if(g[p]==='1')ctx.fillRect(Math.floor(x+i*4*sc+(p%3)*sc),Math.floor(y+((p/3)|0)*sc),sc,sc);}}
 function txtS(s,x,y,col,sc,al){sc=sc||1;txt(s,x+sc,y+sc,'#000',sc,al);txt(s,x,y,col,sc,al);}
@@ -203,7 +203,21 @@ const SKY=THEMES.map(makeSky),TILES=THEMES.map(makeTiles);
 
 /* ---------- sound ---------- */
 let AC=null,sound=true;
-function unlockAudio(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();}catch(e){AC=null;}}if(AC&&AC.state==='suspended')AC.resume();}
+function unlockAudio(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();}catch(e){AC=null;}}if(AC&&AC.state==='suspended')AC.resume();loadMusic();}
+/* soundtrack: Ysbrand, 16 maten @125 BPM = 30,72 s, naadloos geloopt */
+const MUSIC_LEN=30.72,MUSIC_VOL=0.32;
+let musicBuf=null,musicLoading=false,musicSrc=null,musicGain=null,musicStart=0;
+function loadMusic(){if(musicBuf||musicLoading||!AC||typeof fetch!=='function')return;musicLoading=true;
+ fetch('soundtrack.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(buf=>{
+  const d=buf.getChannelData(0);let i=0;const lim=Math.min(d.length,buf.sampleRate);while(i<lim&&Math.abs(d[i])<0.002)i++;if(i>=lim)i=0;
+  musicStart=i/buf.sampleRate;musicBuf=buf;}).catch(()=>{musicLoading=false;});}
+function syncMusic(){if(!AC||!musicBuf)return;
+ const want=sound&&(state==='title'||state==='card'||(state==='play'&&!paused&&!(L.exit.st==='launch')));
+ if(want&&!musicSrc){try{musicGain=AC.createGain();musicGain.gain.value=MUSIC_VOL;musicGain.connect(AC.destination);
+   const s=AC.createBufferSource();s.buffer=musicBuf;s.loop=true;s.loopStart=musicStart;s.loopEnd=Math.min(musicBuf.duration,musicStart+MUSIC_LEN);
+   s.connect(musicGain);s.start(0,musicStart);musicSrc=s;}catch(e){musicSrc=null;}}
+ else if(!want&&musicSrc){try{const g=musicGain,t=AC.currentTime;g.gain.setTargetAtTime(0,t,0.08);musicSrc.stop(t+0.4);}catch(e){}musicSrc=null;musicGain=null;}
+ if(musicSrc){const r=(state==='play'&&L.locked&&boss.alive)?1.08:1;try{musicSrc.playbackRate.setTargetAtTime(r,AC.currentTime,0.3);}catch(e){}}}
 const SFX={shoot:['square',900,420,0.07,0.04],laser:['sawtooth',1400,500,0.09,0.03],gat:['square',700,500,0.03,0.025],flame:['sawtooth',120,90,0.08,0.025],gren:['triangle',300,200,0.1,0.06],rkt:['sawtooth',200,500,0.25,0.04],tink:['square',1800,1500,0.05,0.04],jet:['sawtooth',80,55,0.1,0.035],jump:['square',260,620,0.12,0.04],hit:['square',220,110,0.06,0.05],kill:['sawtooth',340,50,0.28,0.06],hurt:['sawtooth',180,50,0.3,0.08],pick:['triangle',500,1500,0.35,0.09],cp:['triangle',440,990,0.3,0.07],throw:['triangle',240,150,0.12,0.05],gate:['sawtooth',90,180,0.5,0.06]};
 function sfx(n){if(!sound||!AC)return;const d=SFX[n];if(!d)return;try{const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=d[0];o.frequency.setValueAtTime(d[1],t);o.frequency.exponentialRampToValueAtTime(d[2],t+d[3]);g.gain.setValueAtTime(d[4],t);g.gain.exponentialRampToValueAtTime(0.0008,t+d[3]);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d[3]+0.02);}catch(e){}}
 function boom(dur,vol){if(!sound||!AC)return;try{const len=Math.floor(AC.sampleRate*dur),b=AC.createBuffer(1,len,AC.sampleRate),dt=b.getChannelData(0);for(let i=0;i<len;i++)dt[i]=(Math.random()*2-1)*Math.pow(1-i/len,2);const s=AC.createBufferSource();s.buffer=b;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=700;const g=AC.createGain();g.gain.value=vol;s.connect(f);f.connect(g);g.connect(AC.destination);s.start();}catch(e){}}
@@ -475,6 +489,7 @@ function tick(){frame++;stateT++;
  else if(state==='play'){if(pressed.KeyP)paused=!paused;if(!paused)updatePlay();if(shake>0)shake--;}
  else if(state==='gameover'){updateParts();if(shake>0)shake--;if(stateT>40&&(pressed.Space||pressed.Enter)){lives=3;kills=killsAtStart;loadLevel(levelIdx);setState('card');}}
  else if(state==='win'){if(stateT>60&&(pressed.Space||pressed.Enter)){sel=0;loadLevel(0);setState('title');}}
+ syncMusic();
  for(const k in pressed)delete pressed[k];}
 
 /* ---------- drawing ---------- */
@@ -579,14 +594,14 @@ function drawMain(){
   const ln=(sel>0?'< ':'  ')+'LEVEL '+(sel+1)+': '+THEMES[sel].name+(sel<unlocked?' >':'  ');
   txtS(ln,W/2,100,'#ffd24a',1,'c');txtS(unlocked>0?'KIES LEVEL MET < >':'HAAL LEVELS OM ZE VRIJ TE SPELEN',W/2,110,'#8a8a8a',1,'c');
   if((frame>>5)%2===0)txtS('DRUK OP SPATIE',W/2,124,'#ffd24a',2,'c');
-  txtS('KLIK EERST OP HET SPEL ALS DE TOETSEN NIET WERKEN',W/2,146,'#8a8a8a',1,'c');if(best)txtS('RECORD: '+best+' KILLS',W/2,155,'#ffd24a',1,'c');return;}
+  txtS('MUZIEK: YSBRAND',W/2,137,'#ff8a2a',1,'c');txtS('KLIK EERST OP HET SPEL ALS DE TOETSEN NIET WERKEN',W/2,146,'#8a8a8a',1,'c');if(best)txtS('RECORD: '+best+' KILLS',W/2,155,'#ffd24a',1,'c');return;}
  drawWorld(state==='play'||state==='card'||state==='gameover');
  if(state==='play'){drawHUD();
   if(L.locked&&L.introT>0&&boss.alive){box(70,36);txtS('EINDBAAS',W/2,76,'#ff4a3a',2,'c');txtS(L.th.boss,W/2,92,'#ffffff',1,'c');}
   if(paused){box(70,36);txtS('PAUZE',W/2,78,'#ffffff',2,'c');txtS('P OM DOOR TE GAAN',W/2,94,'#aaaaaa',1,'c');}}
  else if(state==='card'){drawHUD();box(56,66);txtS('LEVEL '+(levelIdx+1)+' / '+LEVELS.length,W/2,64,'#ff8a2a',3,'c');txtS(L.th.name,W/2,86,'#ffffff',2,'c');txtS('EINDBAAS: '+L.th.boss,W/2,104,'#ff6a5a',1,'c');}
  else if(state==='gameover'){drawHUD();box(56,66);txtS('GAME OVER',W/2,64,'#ff4a3a',3,'c');txtS('KILLS: '+kills,W/2,88,'#ffd24a',1,'c');if(stateT>40)txtS('SPATIE: PROBEER DIT LEVEL OPNIEUW',W/2,104,'#ffffff',1,'c');}
- else if(state==='win'){box(28,126);txtS('MISSIE GESLAAGD!',W/2,36,'#6aff7a',2,'c');txtS('DE KOLONIE IS VEILIG',W/2,54,'#ffffff',1,'c');txtS('TOTAAL: '+kills+' KILLS',W/2,66,'#ffd24a',2,'c');txtS('RECORD: '+best,W/2,82,'#ffd24a',1,'c');R(W/2-60,94,120,1,'#ff8a2a');txtS('ROESTBOT OP MARS',W/2,100,'#ff8a2a',1,'c');txtS('IN SAMENWERKING MET YSBRAND EN HIDDE',W/2,110,'#ffffff',1,'c');if(stateT>60)txtS('SPATIE: NOG EEN KEER',W/2,136,'#ffffff',1,'c');}}
+ else if(state==='win'){box(28,126);txtS('MISSIE GESLAAGD!',W/2,36,'#6aff7a',2,'c');txtS('DE KOLONIE IS VEILIG',W/2,54,'#ffffff',1,'c');txtS('TOTAAL: '+kills+' KILLS',W/2,66,'#ffd24a',2,'c');txtS('RECORD: '+best,W/2,82,'#ffd24a',1,'c');R(W/2-60,94,120,1,'#ff8a2a');txtS('ROESTBOT OP MARS',W/2,100,'#ff8a2a',1,'c');txtS('IN SAMENWERKING MET YSBRAND EN HIDDE',W/2,110,'#ffffff',1,'c');txtS('MUZIEK: YSBRAND',W/2,120,'#ff8a2a',1,'c');if(stateT>60)txtS('SPATIE: NOG EEN KEER',W/2,136,'#ffffff',1,'c');}}
 
 let acc=0,last=performance.now();
 function loop(now){acc+=Math.min(100,now-last);last=now;while(acc>=1000/60){tick();acc-=1000/60;}draw();requestAnimationFrame(loop);}
