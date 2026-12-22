@@ -593,7 +593,7 @@ let R,VEER,DEMP,RUST,INV,LOS,PUNT;
 const ONDERSTEL=['banden','noodloop','lift','ome'],STAALW=['bumper','lampen','lier','snorkel','sliders','bescherm'],DEEL=[...ONDERSTEL,...STAALW],REKKEN=['rek1','rek2','rek3'],SPUL=['platen','compressor','wiel1','wiel2','kist','ketting','zaag','jerry1','jerry2'],ANTS=['ant1','ant2','ant3'],TEKOOP=[...DEEL,...REKKEN,...SPUL,...ANTS];
 // wat je meeneemt: n = vakken, kg = gewicht, dak = past alleen op het dak
 const LAST={platen:{n:2,kg:16,dak:true,naam:'Rijplaten'},schep:{n:1,kg:5,naam:'Schep'},compressor:{n:1,kg:14,naam:'Compressor'},wiel1:{n:2,kg:34,naam:'Reservewiel'},wiel2:{n:2,kg:34,naam:'Reservewiel'},kist:{n:1,kg:15,naam:'Gereedschap'},ketting:{n:1,kg:18,naam:'Kettingen'},zaag:{n:1,kg:7,naam:'Motorzaag'},jerry1:{n:1,kg:21,naam:'Jerrycan'},jerry2:{n:1,kg:21,naam:'Jerrycan'}};
-// lege jerrycans wegen bijna niets meer; ze blijven leeg tot de volgende rit
+// lege jerrycans wegen bijna niets meer; in het kamp worden ze weer gevuld
 let LEEGJ=new Set();const kgVan=i=>LEEGJ.has(i)?4:LAST[i].kg,lastC=i=>maak('last'+i+(LEEGJ.has(i)?'leeg':''),()=>lastS(i,LEEGJ.has(i)));
 const volleJ=()=>['jerry1','jerry2'].filter(i=>a.mee.has(i)&&!LEEGJ.has(i));
 const KG={bumper:60,lampen:6,noodloop:24,sliders:30,bescherm:25,lier:35,snorkel:4,rek:[0,10,22,45]},LEEG=1905,MAXKG=2510,KOFFER=4;
@@ -660,7 +660,7 @@ function jerryG(){const s=Sprite(30,34),o={ramps:[JERG],R:5,amb:.45,spec:.2,sep:
 // gewicht bepaalt trekkracht, topzwaarte en verbruik
 function weegAuto(){const it=Object.keys(U.pak).filter(i=>a.mee.has(i)),m=LEEG+extraKg()+it.reduce((q,i)=>q+kgVan(i),0);a.traag=(LEEG/m)**2;a.dak=it.reduce((q,i)=>q+(U.pak[i][0]==='d'?kgVan(i):0),0)+KG.rek[U.aan.rek||0]*.5;}
 const LITER=.5;                                  // een jerrycan is een halve tank
-function verbruik(dt){if(!E.tank)return;const ru=RUW[cl(a.x|0,0,LEN)],o=a.tank;a.tank=Math.max(0,a.tank-dt*(gas?1/100:1/900)*(1/a.traag)*[1,1.12,1.5][vw]*(ru===5||ru===7||ru===3?1.4:1));
+function verbruik(dt){if(!E.tank)return;const ru=RUW[cl(a.x|0,0,LEN)],o=a.tank;a.tank=Math.max(0,a.tank-dt*(gas?1/125:1/1125)*(1/a.traag)*[1,1.12,1.5][vw]*(ru===5||ru===7||ru===3?1.4:1));
  if(o>=.25&&a.tank<.25){zeg(volleJ().length?'TANK BIJNA LEEG: VUL BIJ':'TANK BIJNA LEEG!');toon(520,.15,'square',.12);toon(390,.25,'square',.12,.18);}if(o>0&&!a.tank){zeg('TANK LEEG!');a.leegT=0;ruis(.5,300,.8);}}
 const dopP=()=>{const c=Math.cos(a.h),s=Math.sin(a.h),X=D.X(1640)-MX,Y=D.Y(392)-MY;return [a.x+X*c-Y*s,a.y+X*s+Y*c];};
 const kanTank=()=>E.tank&&!(a.wil>0)&&stand==='rij'&&a.tank<1-LITER+.06&&volleJ().length>0;
@@ -775,15 +775,15 @@ function wissel(d){const koop=!U.heeft[d];if(koop){if(!kan(d))return;U.punten-=K
 /* ---------- inpakken ---------- */
 const NODIG={oversteek:['jerry1','jerry2','ketting','zaag','schep','kist','platen','wiel1'],taiga:['ketting','zaag'],berg:['kist'],grind:['wiel1'],zand:['platen','schep','compressor']};
 function vertrek(){if(kies_>open())return;LEEGJ.clear();KM=false;if(kies_>0&&bezit().length)inpak();else begin();}
-function inpak(){geluid();stand='inpak';sl=null;ruimOp();scherm('ink');$('wk').textContent=KM?'KAMP: RUIL JE SPULLEN':'INPAKKEN';$('iga').textContent=KM?'VERDER':'GO!';weeg();}
+function inpak(){geluid();stand='inpak';sl=null;ruimOp();scherm('ink');$('wk').textContent=KM?kampVol?'KAMP: JERRYCANS WEER VOL!':'KAMP: RUIL JE SPULLEN':'INPAKKEN';$('iga').textContent=KM?'VERDER':'GO!';weeg();}
 function weeg(){const m=LEEG+extraKg()+lastKg(),d=lastKg('d');$('wt').textContent=m+' / '+MAXKG+' kg'+(d?' · dak '+d+' kg':'')+(KM?' · tank '+Math.round(a.tank*100)+'%':'');$('wb').firstElementChild.style.width=(m-LEEG)/(MAXKG-LEEG)*100+'%';}
 function pakMij(){U.pak={};for(const i of NODIG[ETAPPES[kies_].id]||[])if(bezit().includes(i)){const p=zoekPlek(i);if(p)U.pak[i]=p;}ruis(.1,1500,.6);bewaar();weeg();}
 let sl=null;
 // het kamp: klok stil, spullen ruilen, auto schoon en heel. Hier kun je later ook weer verder.
-let kampT=0,KM=false;
-function kampOpen(){U.vuil={zand:0,modder:0,sneeuw:0};a.lek=-1;a.olie=false;a.schade=a.heet=0;a.ket=a.zacht=false;a.risico=0;U.kamp={t,tank:a.tank,hulp:a.hulp,kabel:a.kabel,leeg:[...LEEGJ]};toonVuil(true);bewaar();kampMenu();}
+let kampT=0,KM=false,kampVol=false;
+function kampOpen(){U.vuil={zand:0,modder:0,sneeuw:0};a.lek=-1;a.olie=false;a.schade=a.heet=0;a.ket=a.zacht=false;a.risico=0;kampVol=LEEGJ.size>0;LEEGJ.clear();U.kamp={t,tank:a.tank,hulp:a.hulp,kabel:a.kabel};toonVuil(true);bewaar();kampMenu();}
 function kampMenu(){KM=true;inpak();}
-function kampVerder(){geluid();if(!U.kamp)return;kies_=ETAPPES.length-1;if(E!==ETAPPES[kies_])laad(ETAPPES[kies_]);monteer();LEEGJ=new Set(U.kamp.leeg);nieuw();const k=U.kamp;t=k.t;a.x=KAMPX+20;a.y=hoog(a.x)-R-RUST;a.tank=k.tank;a.hulp=k.hulp;a.kabel=k.kabel||0;kampMenu();}
+function kampVerder(){geluid();if(!U.kamp)return;kies_=ETAPPES.length-1;if(E!==ETAPPES[kies_])laad(ETAPPES[kies_]);monteer();LEEGJ.clear();kampVol=false;nieuw();const k=U.kamp;t=k.t;a.x=KAMPX+20;a.y=hoog(a.x)-R-RUST;a.tank=k.tank;a.hulp=k.hulp;a.kabel=k.kabel||0;kampMenu();}
 function kampUit(){KM=false;a.kamp=true;a.mee=new Set(Object.keys(U.pak));weegAuto();laadRomp([...a.mee]);scherm(null);a.vx=a.vy=a.w=0;cam.x=Math.max(0,a.x-VW*.34);cam.y=hoog(a.x)-188;stand='tel';tel=3;ZN=null;zoneTik(true);}
 // maten van het inpakscherm: k = vergroting, vakken in beeldpixels
 function inM(){const k=VW>=400?2:1,yg=k===2?198:170,ox=(VW>>1)-Math.round(D.W*k/2)+4,rij=yg-(RUST+R)*k,yb=Math.round(rij-MY*k);return {k,yg,ox,rij,yb,vak:(z,n)=>z==='d'?[ox+(D.REKX+17*n)*k,yb,17*k,11*k]:[ox+(11+17*(n%2))*k,yb+(37+11*(n>>1))*k,17*k,11*k]};}
