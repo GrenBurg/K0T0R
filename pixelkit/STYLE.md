@@ -56,3 +56,4 @@ het palet en eventueel de pixelgrootte. De regels komen uit wat in Jura al goed 
 | Spel | Gebruikt pixelkit | Nog af te werken |
 |---|---|---|
 | Jura | alles: dieren, stammen, bodemleven, decoratie, lichtvlekken, kleuren in reeksen en paletten | — (controle vindt niets) |
+| Offroad | alles: auto, decor, kaart, medailles, achtergronden (interface is `pixelkit:ui`) | — (controle vindt niets) |

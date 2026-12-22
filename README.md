@@ -12,6 +12,7 @@ Kinderspelletjes in de browser — https://grenburg.github.io/K0T0R/
 | `spellen/pegasus/` | Pegasus vluchtsimulator |
 | `spellen/roestbot/` | Roestbot op Mars (in samenwerking met Ysbrand en Hidde, muziek: Ysbrand) |
 | `spellen/jura/` | Jura — zeeleven uit het Vroeg-Jura |
+| `spellen/offroad/` | Offroad — met de Pajero Sport over de wereldkaart |
 
 ## Een spel toevoegen
 
