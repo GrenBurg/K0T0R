@@ -566,10 +566,11 @@ const hungerRate=sp=>100/((META[sp]||3)*60);
 const FOODV={p:[1,3.5],g:[3,9],b:[4,10],z:[5,12]},GN=[20,35],RN=30;
 const STJ=[1,0.5,0],STN=['jong','tiener','volwassen'];
 const VIEWS=[1.5,8,35],MAXB=640;
+const LIJNSTIJL=1;  /* 0 = gerasterd zoals de rest, 1 = lijnstijl, 0.5 = zachte lijnstijl */
 const BAKE=new Map();let bakesThisFrame=0,bigBakes=0;
 function bakeX(t,sp,st,Lpx,fn){const k=t+'|'+sp+'|'+st+'|'+Lpx;let v=BAKE.get(k);if(v)return v;if((bakesThisFrame>3&&Lpx>40)||(Lpx>200&&bigBakes>0))return null;bakesThisFrame++;if(Lpx>200)bigBakes++;v=fn();BAKE.set(k,v);return v;}
 function sprite(sp,st,Lpx,f){const k=sp+'|'+st+'|'+Lpx+'|'+f;let v=BAKE.get(k);if(v)return v;if((bakesThisFrame>3&&Lpx>40)||(Lpx>200&&bigBakes>0))return null;bakesThisFrame++;if(Lpx>200)bigBakes++;
- v=SPEC[sp].draw(Lpx,STJ[st],f/8*Math.PI*2).canvas();BAKE.set(k,v);if(BAKE.size>700){const first=BAKE.keys().next().value;BAKE.delete(first);}return v;}
+ const PS=Pixelkit.STIJL,ol=PS.lijn;PS.lijn=LIJNSTIJL;try{v=SPEC[sp].draw(Lpx,STJ[st],f/8*Math.PI*2).canvas();}finally{PS.lijn=ol;}BAKE.set(k,v);  /* dieren in lijnstijl: donkere omlijning, minder tinten */if(BAKE.size>700){const first=BAKE.keys().next().value;BAKE.delete(first);}return v;}
 
 /* ---------- state ---------- */
 let state='title',T=0,paused=false,lastCam=[150,8],sel=0;
